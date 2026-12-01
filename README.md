@@ -22,9 +22,9 @@ You can install this 2 different ways:
 
 ### 1. Install Elixir, Node and Yarn
 
-Make sure you have **Elixir**, **Node.js** and **Yarn** installed and up-to-date. **Docker** is optionnally needed if you want to run on your machine the [extra transport tools](https://github.com/etalab/transport-tools).
+Make sure you have **Elixir**, **Node.js** and **Yarn** installed and up-to-date. **Docker** is optionally needed if you want to run on your machine the [extra transport tools](https://github.com/etalab/transport-tools).
 
-**Elixir** is often installed with [asdf](https://asdf-vm.com/) since it makes it easy to handle different **Elixir** versions accross projects.
+**Elixir** is often installed with [asdf](https://asdf-vm.com/) since it makes it easy to handle different **Elixir** versions across projects.
 
 If you wish to use `asdf` (recommended), make sure to install the correct plugins:
 
@@ -72,7 +72,7 @@ To have an up to date database schema run `mix ecto.migrate`.
 
 ### Restoring the production database
 
-The production database does not contains any sensitive data, you can retreive it for dev purpose.
+The production database does not contain any sensitive data, you can retrieve it for dev purpose.
 * You can retrieve the [latest Clever Cloud backup](https://console.clever-cloud.com/organisations/orga_f33ebcbc-4403-4e4c-82f5-12305e0ecb1b/addons/addon_beebaa5e-c3a4-4c57-b124-cf9d1473450a) (you need some permissions to access it, if you don't have them, you can ask someone on the team to give you the database)
 * On the clever-cloud website, under transport-site-postgresql, there is a Backups section with download links.
 * restore the downloaded backup on you database: `./restore_db.sh <path_to_the_backup>`
@@ -307,7 +307,7 @@ Technically, the blog is a hugo static website, enhanced with [netlifyCMS](https
 
 To write or edit an article, visit https://blog.transport.data.gouv.fr/admin/.
 
-For developement purposes, you can run the blog locally. Install [hugo](https://gohugo.io/getting-started/installing/), open a terminal, go the blog folder of the project and run `hugo serve`.
+For development purposes, you can run the blog locally. Install [hugo](https://gohugo.io/getting-started/installing/), open a terminal, go the blog folder of the project and run `hugo serve`.
 
 # Troubleshootings
 
