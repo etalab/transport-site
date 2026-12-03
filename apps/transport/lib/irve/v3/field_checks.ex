@@ -65,7 +65,7 @@ defmodule Transport.IRVE.V3.FieldChecks do
     end
   end
 
-  defp type_rule("string", nil), do: nil
+  defp type_rule("string" = _type, nil = _format), do: nil
   defp type_rule("string", "email"), do: {"format", &Primitives.email?/1}
   defp type_rule("integer", nil), do: {"type", &Primitives.integer_value?/1}
   defp type_rule("number", nil), do: {"type", &Primitives.numeric?/1}
