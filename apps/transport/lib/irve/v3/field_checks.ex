@@ -88,6 +88,7 @@ defmodule Transport.IRVE.V3.FieldChecks do
   defp constraint_valid?("minimum", min, values), do: Primitives.is_greater_or_equal(values, min)
   defp constraint_valid?("maximum", max, values), do: V3Primitives.is_less_or_equal(values, max)
 
-  # `nil` (not evaluated) where `gate` does not hold.
+  # Bypasses a rule on rows where its prerequisite (`gate`) does not hold, e.g. bypass type checking if the
+  # cell is empty, bypass constraints if the type is not valid. Those rows get `nil` (not evaluated).
   defp only_where(gate, check), do: Series.select(gate, check, Series.from_list([nil], dtype: :boolean))
 end
