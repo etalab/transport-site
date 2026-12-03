@@ -14,7 +14,7 @@ defmodule Transport.IRVE.V3.FieldChecks do
   well-typed values (e.g. `nb_pdc:minimum` is `nil` for `"abc"`). Every other rule runs on every cell.
 
   Not implemented at this point:
-  - the content of JSON columns, either lists or more complex objects (only `required` is checked);
+  - check against JSON columns content, either lists or more complex objects (only `required` is checked);
   - the `unique` constraint.
   """
 
@@ -22,6 +22,7 @@ defmodule Transport.IRVE.V3.FieldChecks do
   alias Transport.DataFrame.Validation.Primitives
   alias Transport.IRVE.V3.Primitives, as: V3Primitives
 
+  # currently excluded from checks
   @table_level_constraints ~w(unique)
 
   @doc """
