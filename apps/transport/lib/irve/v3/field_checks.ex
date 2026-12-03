@@ -13,9 +13,9 @@ defmodule Transport.IRVE.V3.FieldChecks do
   A rule is only evaluated where it makes sense: type or format on non-empty cells, constraints on
   well-typed values (e.g. `nb_pdc:minimum` is `nil` for `"abc"`). Every other rule runs on every cell.
 
-  Not checked here:
-  - the content of array and object fields, which is JSON (only `required` is checked);
-  - the `unique` constraint (no two rows with the same value), which compares rows.
+  Not implemented at this point:
+  - the content of JSON columns, either lists or more complex objects (only `required` is checked);
+  - the `unique` constraint.
   """
 
   alias Explorer.Series
