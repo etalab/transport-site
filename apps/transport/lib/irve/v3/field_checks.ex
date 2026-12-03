@@ -83,7 +83,7 @@ defmodule Transport.IRVE.V3.FieldChecks do
         do: {key, only_where(well_typed, constraint_valid?(key, value, values))}
   end
 
-  defp constraint_valid?("pattern", pattern, values), do: V3Primitives.full_match(values, pattern)
+  defp constraint_valid?("pattern", pattern, values), do: Primitives.is_matching_the_pattern(values, pattern)
   defp constraint_valid?("enum", allowed, values), do: Primitives.is_in_enum(values, allowed)
   defp constraint_valid?("minimum", min, values), do: Primitives.is_greater_or_equal(values, min)
   defp constraint_valid?("maximum", max, values), do: V3Primitives.is_less_or_equal(values, max)
