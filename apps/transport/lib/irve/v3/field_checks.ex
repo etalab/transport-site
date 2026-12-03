@@ -1,13 +1,20 @@
 defmodule Transport.IRVE.V3.FieldChecks do
   @moduledoc """
-  Checks the fields of a vendored Table Schema, one check per `field:rule` code
-  (e.g. `nb_pdc:required`, `nb_pdc:type`, `nb_pdc:minimum`).
+  Checks the cells of one IRVE v3 file (statique, dynamique or tarifs) against the rules that its
+  Table Schema declares on each field. The caller passes the file's data frame and the matching schema.
 
-  Each check gives a boolean series aligned on the rows: `true` passes, `false` fails, `nil` was not evaluated.
-  An error is reported once: the type (or format) is only checked on present values, the constraints only
-  on values of the right type.
+  Each rule gives one check, named `field:rule` (e.g. `nb_pdc:required`, `nb_pdc:type`, `nb_pdc:minimum`).
+  A check is a boolean `Explorer.Series` with one value per row: `true` passes, `false` fails, `nil` was
+  not evaluated. The caller turns the checks into the columns of a data frame.
 
-  Array and object fields only get `required` here, their content being JSON. `unique` is a table-level check.
+  A wrong value gives a single error, not one per rule: each rule is only evaluated on the rows where
+  the previous one passed (required, then type or format, then constraints). For instance, an empty
+  `nb_pdc` fails `nb_pdc:required`, and `nb_pdc:type` and `nb_pdc:minimum` are `nil`; an `nb_pdc` of
+  `"abc"` fails `nb_pdc:type`, and `nb_pdc:minimum` is `nil`.
+
+  Not checked here:
+  - the content of array and object fields, which is JSON (only `required` is checked);
+  - the `unique` constraint (no two rows with the same value), which compares rows.
   """
 
   alias Explorer.Series
@@ -17,8 +24,8 @@ defmodule Transport.IRVE.V3.FieldChecks do
   @table_level_constraints ~w(unique)
 
   @doc """
-  Checks an all-strings data frame against the schema fields: a list of `{code, boolean series}`, in schema order.
-  Unknown types and constraints raise; any other schema construct is left aside.
+  Returns the checks as a list of `{code, boolean series}`, in schema order. The data frame columns must be
+  strings, as read from the CSV. Raises on a field type or constraint it does not know; other schema keys are ignored.
   """
   def run(%Explorer.DataFrame{} = df, %{"fields" => fields}) do
     for %{"name" => name} = field <- fields,
