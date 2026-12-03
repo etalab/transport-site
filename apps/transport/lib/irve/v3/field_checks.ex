@@ -18,6 +18,8 @@ defmodule Transport.IRVE.V3.FieldChecks do
   - the `unique` constraint.
 
   Prior art: the IRVE v2 validator, its series-based primitives and its vectorized data frame pipeline.
+  The v2 primitives (`Transport.DataFrame.Validation.Primitives`) are reused whenever available, but never
+  modified, to leave v2 untouched; the missing ones are added to `Transport.IRVE.V3.Primitives`.
   """
 
   alias Explorer.Series
@@ -76,6 +78,7 @@ defmodule Transport.IRVE.V3.FieldChecks do
 
   defp constraint_checks(values, constraints, well_typed) do
     for {key, value} <- Enum.sort(constraints),
+        # temporary
         key not in @table_level_constraints,
         do: {key, only_where(well_typed, constraint_valid?(key, value, values))}
   end
