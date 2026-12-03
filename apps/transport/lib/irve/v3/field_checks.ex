@@ -16,6 +16,8 @@ defmodule Transport.IRVE.V3.FieldChecks do
   Not implemented at this point:
   - check against JSON columns content, either lists or more complex objects (only `required` is checked);
   - the `unique` constraint.
+
+  Prior art: the IRVE v2 validator, its series-based primitives and its vectorized data frame pipeline.
   """
 
   alias Explorer.Series
