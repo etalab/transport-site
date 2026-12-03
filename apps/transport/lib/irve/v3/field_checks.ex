@@ -7,6 +7,9 @@ defmodule Transport.IRVE.V3.FieldChecks do
   A check is a boolean `Explorer.Series` with one value per row: `true` passes, `false` fails, `nil` was
   not evaluated. The caller turns the checks into the columns of a data frame.
 
+  This structure is highly storage optimized: rows are matched by position, so no data is copied, and Parquet
+  stores each check bit-packed (one bit per row), which zstd shrinks to almost nothing on mostly-`true` columns.
+
   A wrong value gives a single error, not one per rule: each rule is only evaluated on the rows where
   the previous one passed (required, then type or format, then constraints). For instance, an empty
   `nb_pdc` fails `nb_pdc:required`, and `nb_pdc:type` and `nb_pdc:minimum` are `nil`; an `nb_pdc` of
