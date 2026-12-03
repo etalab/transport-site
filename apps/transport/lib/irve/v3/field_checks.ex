@@ -25,8 +25,9 @@ defmodule Transport.IRVE.V3.FieldChecks do
   @table_level_constraints ~w(unique)
 
   @doc """
-  Returns the checks as a list of `{code, boolean series}`, in schema order. The data frame columns must be
-  strings, as read from the CSV. Raises on a field type or constraint it does not know; other schema keys are ignored.
+  Returns the checks as a list of `{field_and_rule_code, boolean Explorer series}`, in schema order.
+  The data frame columns must be raw CSV strings (untyped). Raises on a field type or constraint it does
+  not know; other schema keys are ignored.
   """
   def run(%Explorer.DataFrame{} = df, %{"fields" => fields}) do
     for %{"name" => name} = field <- fields,
