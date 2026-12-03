@@ -10,10 +10,8 @@ defmodule Transport.IRVE.V3.FieldChecks do
   This structure is highly storage optimized: rows are matched by position, so no data is copied, and Parquet
   stores each check bit-packed (one bit per row), which zstd shrinks to almost nothing on mostly-`true` columns.
 
-  A wrong value gives a single error, not one per rule: each rule is only evaluated on the rows where
-  the previous one passed (required, then type or format, then constraints). For instance, an empty
-  `nb_pdc` fails `nb_pdc:required`, and `nb_pdc:type` and `nb_pdc:minimum` are `nil`; an `nb_pdc` of
-  `"abc"` fails `nb_pdc:type`, and `nb_pdc:minimum` is `nil`.
+  A rule is only evaluated where it makes sense: type or format on non-empty cells, constraints on
+  well-typed values (e.g. `nb_pdc:minimum` is `nil` for `"abc"`). Every other rule runs on every cell.
 
   Not checked here:
   - the content of array and object fields, which is JSON (only `required` is checked);
