@@ -36,10 +36,13 @@ defmodule Transport.IRVE.V3.FieldChecks do
         do: {"#{name}:#{rule}", check}
   end
 
-  # required → type → constraints: each step is only evaluated where the previous one holds.
+  # The checks of one field (a column of raw strings), as `[{rule, check}]`.
   defp checks_per_rule(values, %{"constraints" => constraints} = field) do
+    # `required` sits among the constraints in the schema, but is checked on its own.
     {required, constraints} = Map.pop!(constraints, "required")
+    # The type is only checked if the cell is not empty.
     present = Primitives.has_value(values)
+    # The constraints are only checked if the value has the right type.
     {type_checks, well_typed} = type_check(values, field, present)
 
     required_check(required, present) ++ type_checks ++ constraint_checks(values, constraints, well_typed)
