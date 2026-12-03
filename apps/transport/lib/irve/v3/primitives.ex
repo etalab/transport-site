@@ -7,16 +7,6 @@ defmodule Transport.IRVE.V3.Primitives do
   alias Explorer.Series
 
   @doc """
-  Checks that values match a Table Schema `pattern`, which applies to the whole value:
-
-      iex> full_match(Series.from_list(["ab", "xab"]), "a|ab") |> Series.to_list()
-      [true, false]
-  """
-  def full_match(series, pattern) when is_binary(pattern) do
-    Series.re_contains(series, "\\A(?:" <> pattern <> ")\\z")
-  end
-
-  @doc """
   Checks that numeric values are lower than or equal to a maximum (`nil` for non-numeric values).
 
       iex> is_less_or_equal(Series.from_list(["90", "90.1", "abc"]), 90) |> Series.to_list()
