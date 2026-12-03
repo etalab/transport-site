@@ -32,12 +32,12 @@ defmodule Transport.IRVE.V3.FieldChecks do
   """
   def run(%Explorer.DataFrame{} = df, %{"fields" => fields}) do
     for %{"name" => name} = field <- fields,
-        {rule, check} <- field_checks(df[name], field),
+        {rule, check} <- checks_per_rule(df[name], field),
         do: {"#{name}:#{rule}", check}
   end
 
   # required → type → constraints: each step is only evaluated where the previous one holds.
-  defp field_checks(values, %{"constraints" => constraints} = field) do
+  defp checks_per_rule(values, %{"constraints" => constraints} = field) do
     {required, constraints} = Map.pop!(constraints, "required")
     present = Primitives.has_value(values)
     {type_checks, well_typed} = type_check(values, field, present)
