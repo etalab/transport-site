@@ -37,11 +37,22 @@ defmodule Transport.IRVE.V3.FieldChecksTest do
 
   # `{row index, code}` of every failing check.
   defp failures(checks) do
-    for code <- DataFrame.names(checks), {false, row} <- Enum.with_index(Series.to_list(checks[code])), do: {row, code}
+    for code <- DataFrame.names(checks),
+        {result, row} <- Enum.with_index(Series.to_list(checks[code])),
+        result == false,
+        do: {row, code}
   end
 
-  test "the generated files pass every field check" do
-    for {role, rows} <- valid_rows(), do: assert(failures(checks(rows, role)) == [], "#{role}")
+  test "the generated statique file passes every field check" do
+    assert valid_rows().statique |> checks(:statique) |> failures() == []
+  end
+
+  test "the generated dynamique file passes every field check" do
+    assert valid_rows().dynamique |> checks(:dynamique) |> failures() == []
+  end
+
+  test "the generated tarifs file passes every field check" do
+    assert valid_rows().tarifs |> checks(:tarifs) |> failures() == []
   end
 
   test "a missing value fails required, and the other rules of the field are not evaluated" do

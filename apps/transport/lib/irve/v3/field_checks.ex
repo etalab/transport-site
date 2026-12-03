@@ -12,7 +12,7 @@ defmodule Transport.IRVE.V3.FieldChecks do
 
   alias Explorer.Series
   alias Transport.DataFrame.Validation.Primitives
-  alias Transport.IRVE.V3.Primitives, as: V3
+  alias Transport.IRVE.V3.Primitives, as: V3Primitives
 
   @table_level_constraints ~w(unique)
 
@@ -26,36 +26,49 @@ defmodule Transport.IRVE.V3.FieldChecks do
         do: {"#{name}:#{rule}", check}
   end
 
-  defp field_checks(values, %{"type" => type, "constraints" => constraints} = field) do
+  # required → type → constraints: each step is only evaluated where the previous one holds.
+  defp field_checks(values, %{"constraints" => constraints} = field) do
     {required, constraints} = Map.pop!(constraints, "required")
     present = Primitives.has_value(values)
+    {type_checks, well_typed} = type_check(values, field, present)
 
-    type_checks =
-      for {rule, valid?} <- type_rules(type, field["format"]), do: {rule, only_where(present, valid?.(values))}
-
-    typed = Enum.reduce(type_checks, present, fn {_rule, check}, gate -> Series.and(gate, check) end)
-
-    constraint_checks =
-      for {key, value} <- Enum.sort(constraints),
-          key not in @table_level_constraints,
-          do: {key, only_where(typed, constraint_valid?(key, value, values))}
-
-    if(required, do: [{"required", present}], else: []) ++ type_checks ++ constraint_checks
+    required_check(required, present) ++ type_checks ++ constraint_checks(values, constraints, well_typed)
   end
 
-  defp type_rules("string", nil), do: []
-  defp type_rules("string", "email"), do: [{"format", &Primitives.email?/1}]
-  defp type_rules("integer", nil), do: [{"type", &Primitives.integer_value?/1}]
-  defp type_rules("number", nil), do: [{"type", &Primitives.numeric?/1}]
-  defp type_rules("boolean", nil), do: [{"type", &Primitives.boolean_value?/1}]
-  defp type_rules("date", fmt), do: [{"type", &Primitives.date?(&1, fmt)}]
-  defp type_rules("datetime", fmt), do: [{"type", &V3.datetime?(&1, fmt)}]
-  defp type_rules(type, nil) when type in ["array", "object"], do: []
+  defp required_check(true, present), do: [{"required", present}]
+  defp required_check(false, _present), do: []
 
-  defp constraint_valid?("pattern", pattern, values), do: V3.full_match(values, pattern)
+  # Returns the type check (if the field has one) and where values are present and well-typed.
+  defp type_check(values, %{"type" => type} = field, present) do
+    case type_rule(type, field["format"]) do
+      nil ->
+        {[], present}
+
+      {rule, valid?} ->
+        check = only_where(present, valid?.(values))
+        {[{rule, check}], Series.and(present, check)}
+    end
+  end
+
+  defp type_rule("string", nil), do: nil
+  defp type_rule("string", "email"), do: {"format", &Primitives.email?/1}
+  defp type_rule("integer", nil), do: {"type", &Primitives.integer_value?/1}
+  defp type_rule("number", nil), do: {"type", &Primitives.numeric?/1}
+  defp type_rule("boolean", nil), do: {"type", &Primitives.boolean_value?/1}
+  defp type_rule("date", fmt), do: {"type", &Primitives.date?(&1, fmt)}
+  defp type_rule("datetime", fmt), do: {"type", &V3Primitives.datetime?(&1, fmt)}
+  defp type_rule(type, nil) when type in ["array", "object"], do: nil
+
+  defp constraint_checks(values, constraints, well_typed) do
+    for {key, value} <- Enum.sort(constraints),
+        key not in @table_level_constraints,
+        do: {key, only_where(well_typed, constraint_valid?(key, value, values))}
+  end
+
+  defp constraint_valid?("pattern", pattern, values), do: V3Primitives.full_match(values, pattern)
   defp constraint_valid?("enum", allowed, values), do: Primitives.is_in_enum(values, allowed)
   defp constraint_valid?("minimum", min, values), do: Primitives.is_greater_or_equal(values, min)
-  defp constraint_valid?("maximum", max, values), do: V3.is_less_or_equal(values, max)
+  defp constraint_valid?("maximum", max, values), do: V3Primitives.is_less_or_equal(values, max)
 
   # `nil` (not evaluated) where `gate` does not hold.
   defp only_where(gate, check), do: Series.select(gate, check, Series.from_list([nil], dtype: :boolean))
