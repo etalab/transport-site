@@ -1,6 +1,6 @@
 # Nouveautés du PAN
 
-Retrouvez sur cette page les principales nouveautés chaque mois.
+Retrouvez sur cette page les principales nouveautés chaque mois. transport.data est un projet open source dont le code est disponible sur [github](https://github.com/etalab/transport-site)
 
 ## Novembre 2026
 
@@ -30,7 +30,7 @@ Retrouvez sur cette page les principales nouveautés chaque mois.
 ## Septembre 2026
 
 ### 🚌 NeTEx
-- Rapport de validation : erreurs triées par criticité décroissante ;
+- Rapport de validation : erreurs triées par criticité décroissante (affichage de la criticité à venir) ;
 - Affichage de la version de la XSD NeTEx utilisée pour la validation.
 
 ### ♻️ Réutilisations
