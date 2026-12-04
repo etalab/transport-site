@@ -49,10 +49,9 @@ Retrouvez sur cette page les principales nouveautés chaque mois.
 ## Août 2026
 
 ### 🚌 NeTEx
-- Choix automatique de la XSD selon la date de publication du fichier, en suivant les versions du profil France :
-  - profil France 2.4 : XSD NeTEx 1.3.2 ;
-  - profil France 2.5 (prévu pour décembre 2026) : XSD NeTEx 2.0.0, appliquée après une période de grâce de 6 mois, à partir de juin 2027 ;
-- Extraction de la date de publication dans les métadonnées NeTEx ;
+- Choix automatique de la XSD selon la date de publication du fichier, en suivant les versions du profil France:
+  - Le profil France v2.4 utilise la XSD NeTEx v1.3.2.
+  - La date de publication est déduite du champs `PublicationTimestamp` présent dans l'archive.
 - Correction de l'affichage du rapport lorsque la ressource n'est pas valide.
 
 ### 📧 Notifications
