@@ -2,6 +2,31 @@
 
 Retrouvez sur cette page les principales nouveautés chaque mois.
 
+## Novembre 2026
+
+### 🚌 NeTEx
+- Validateur : le nombre d'erreurs affiché est désormais correct (les avertissements ne sont plus inclus) ;
+- Rapport de validation : chaque message affiche son niveau de criticité (erreur, avertissement ou information).
+
+### ⚡ IRVE
+- Les points de charge supprimés/archivés par le producteur de données sont supprimés de la consolidation au bout de 7 jours (pour éviter les suppressions accidentelles) ;
+- Rapport de consolidation : pour une ressource non conforme au schéma, le résumé de la validation est désormais inclus.
+
+### 🐞 Corrections
+- Correction de la mise en page du comparateur GTFS Diff ;
+- Correction du lien vers GTFS Diff dans l'espace producteur (données améliorées par les réutilisateurs) ;
+- Les titres du sommaire des pages de contenu sont de nouveau cliquables ;
+- Lien vers la Licence Ouverte mis à jour sur la page des jeux de données.
+
+## Octobre 2026
+
+### 📂 Jeux de données
+- Nouvelle mise en page des ressources sur la page d'un jeu de données : grille en deux colonnes, qui passe sur une seule colonne sur les petits écrans ;
+- Réutilisations affichées plus rapidement : elles sont désormais importées chaque jour depuis data.gouv.fr (une nouvelle réutilisation peut mettre jusqu'à 24 h à apparaître).
+
+### 🗺️ Conversions
+- Noms des fichiers GeoJSON convertis simplifiés (sans l'extension `.zip` du fichier source).
+
 ## Septembre 2026
 
 ### 🚌 NeTEx
@@ -15,19 +40,11 @@ Retrouvez sur cette page les principales nouveautés chaque mois.
 ### 🔒 Sécurité
 - Chiffrement des cookies de session (une reconnexion est nécessaire une fois).
 
-### 🛠️ Backoffice
-- Actions sur les jeux de données regroupées dans un menu contextuel ;
-- Recherche de jeux de données plus pratique : filtres préconfigurés plus compacts et combinables avec la recherche texte.
+### 🚲 Vélos en libre-service
+- Correction de l'opérateur associé au flux GBFS Vélivert (Saint-Étienne).
 
 ### 🐞 Corrections
 - Correction de boutons qui n'apparaissaient plus sur certaines pages.
-
-### ⚙️ Technique & maintenance
-- Mise à jour du fichier `.proto` GTFS-RT ;
-- Revue de la détection des opérateurs GBFS ;
-- IRVE dynamique : interrogation des flux limitée au serveur web de production ;
-- Refactorisation de la page de détails des jeux de données et réduction de la duplication de code ;
-- Corrections d'erreurs remontées par Sentry.
 
 ## Août 2026
 
@@ -47,13 +64,6 @@ Retrouvez sur cette page les principales nouveautés chaque mois.
 ### 🚲 Vélos et trottinettes en libre-service
 - Correction de l'opérateur associé au flux GBFS Leo&Go.
 
-### ⚙️ Technique & maintenance
-- NeTEx : stockage uniforme des résultats de validation (Parquet), écrits directement depuis un DataFrame, et correction de l'archivage des anciennes validations ;
-- NeTEx : choix de la XSD transmis au validateur enRoute Chouette Valid ;
-- Consolidation IRVE : une seule passe de correction des coordonnées ;
-- Extraction mensuelle des téléchargements par format pour l'ART ;
-- Mises à jour de sécurité, corrections de documentation et stabilisation des tests.
-
 ## Juillet 2026
 
 ### 🚗 Covoiturage
@@ -69,15 +79,6 @@ Retrouvez sur cette page les principales nouveautés chaque mois.
 ### 🚲 Vélos en libre-service
 - Ajout de Yélo (La Rochelle) aux opérateurs connus.
 
-### 🔒 Sécurité
-- Mise en place d'un scanner de vulnérabilités et mises à jour des librairies concernées.
-
-### ⚙️ Technique & maintenance
-- Consolidation IRVE : lecture unique de chaque fichier avec vérifications avant validation, export de la base par lots, meilleure gestion des erreurs d'envoi vers S3 ;
-- Fin de l'utilisation de TimescaleDB pour les métriques du proxy ;
-- Suppression de la librairie ExVCR des tests ;
-- Mise à jour du protobuf GTFS-RT.
-
 ## Juin 2026
 
 ### ⚡ IRVE
@@ -86,11 +87,6 @@ Retrouvez sur cette page les principales nouveautés chaque mois.
 - Consolidation : redressement automatique des coordonnées inversées, qui plaçaient environ 15 % des points de charge dans l'océan ;
 - Consolidation : la puissance nominale n'est plus affichée avec des zéros superflus (`22` au lieu de `22.00000000`) ;
 - Arrêt de la consolidation « brute » non validée, remplacée par la consolidation validée et dédoublonnée.
-
-### ⚙️ Technique & maintenance
-- Suppression du code de la consolidation IRVE brute ;
-- Mise à jour du protobuf GTFS-RT ;
-- Stabilisation des tests.
 
 ## Mai 2026
 
@@ -102,13 +98,6 @@ Retrouvez sur cette page les principales nouveautés chaque mois.
 
 ### 🚲 Vélos en libre-service
 - Ajout de Yégo aux opérateurs GBFS connus.
-
-### ⚙️ Technique & maintenance
-- Modernisation de l'outillage front-end (JavaScript, icônes FontAwesome 7, feuilles de style) : DeckGL, Vega, migration SCSS vers `@use` ;
-- Patchs de sécurité JavaScript ;
-- Configuration des validateurs GTFS et GBFS lue à l'exécution plutôt qu'à la compilation ;
-- Suppression de code mort : ancien agrégateur IRVE dynamique du proxy, support expérimental SIRI ;
-- Scripts de diagnostic : analyse des doublons du consolidé IRVE dynamique, vérification des flux SIRI.
 
 ## Avril 2026
 
@@ -126,17 +115,6 @@ Retrouvez sur cette page les principales nouveautés chaque mois.
 ### ♿ Accessibilité
 - Navigation au clavier dans le menu principal.
 
-### 🛠️ Backoffice
-- Nouvelle page de suivi des tâches de fond, avec filtres et panneau de détails.
-
-### ⚙️ Technique & maintenance
-- Mise à jour majeure de l'outillage JavaScript : build, ESLint 10, formatage avec Prettier ;
-- Proxy : possibilité de surcharger les en-têtes de réponse des flux S3 ;
-- IRVE : résumé de validation exploitable, base du nouveau validateur à la demande ;
-- Mise à jour du protobuf GTFS-RT ;
-- Nettoyage : suppression de `Mix.env()` à l'exécution, du code de conversion GTFS vers NeTEx inutilisé, correction d'une tâche planifiée ;
-- Stabilisation de tests fragiles.
-
 ## Mars 2026
 
 ### 🏛️ Identité
@@ -153,9 +131,6 @@ Retrouvez sur cette page les principales nouveautés chaque mois.
 - Avertissement dans le rapport de validation lorsque les identifiants ne correspondent pas entre le GTFS et le GTFS-RT ;
 - Notification des producteurs lorsque la validation échoue avec une erreur fatale.
 
-### 📊 Statistiques
-- Premier tableau de bord Metabase sur les données de transport en commun, affichable en plein écran.
-
 ### 🧭 Navigation
 - Barre de recherche sur les pages des jeux de données et des ressources ;
 - Menu principal amélioré, notamment sur mobile ;
@@ -169,20 +144,6 @@ Retrouvez sur cette page les principales nouveautés chaque mois.
 - Consolidation dédoublonnée : suppression de tous les doublons restants ;
 - Qualicharge est désormais la source prioritaire lors du dédoublonnage ;
 - Exclusion des jeux de données produits par transport.data.gouv.fr de la consolidation.
-
-### 🛠️ Backoffice
-- Association manuelle de deux ressources d'un jeu de données ;
-- Export CSV des jeux de données ;
-- Export des ressources enrichi (ressources associées, nom de l'entreprise).
-
-### ⚙️ Technique & maintenance
-- Création et mise à jour quotidienne des entreprises à partir des numéros SIREN ;
-- Proxy : affichage des tailles totales en mémoire et sur disque dans le backoffice ;
-- Rafraîchissement de l'index de recherche en mémoire depuis le backoffice ;
-- IRVE : configuration des jeux de données prioritaires du dédoublonnage dans un fichier dédié, prise en compte du flux dynamique dans les statistiques d'unicité des points de charge ;
-- PostgreSQL 18 et TimescaleDB 2.23 en intégration continue, Stylelint 17 ;
-- Documentation du test de disponibilité et de la mise à jour des règles NeTEx ;
-- Stabilisation des tests.
 
 ## Février 2026
 
@@ -211,11 +172,6 @@ Retrouvez sur cette page les principales nouveautés chaque mois.
 - Ajout d'un menu de navigation dans le détail d'une ressource ;
 - Conversion GeoJSON moins mise en avant ;
 - Les ressources GTFS Flex expirées d'un dataset sont désormais identifiées comme telles.
-
-### ⚙️ Ops
-- Montée de version PostgreSQL (de 14 à 18) ;
-- Actualisation de la configuration ZFE ;
-- Ajout de la Suisse dans administrative_division.
 
 ## Janvier 2026
 
