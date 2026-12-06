@@ -8,6 +8,12 @@ defmodule Transport.IRVE.Validator.EncodingProbe do
   Guarantee, both ways: a row's `encodings` is `["UTF-8"]` if and only if its bytes are valid UTF-8 (pure ASCII
   included). Everything else is a best guess: which other encoding, whether UTF-8 text is also there, and mojibake.
   The header is not a row: bytes that are not UTF-8 there are not reported.
+
+  Why: published IRVE files with broken accents went unreported and ended up in the consolidated file, see
+  https://github.com/transportdatagouvfr/consolidation-irve-data-quality/issues/14 and
+  https://github.com/transportdatagouvfr/consolidation-irve-data-quality/issues/16. Telling producers what
+  is wrong is hard: a file can mix encodings within a row, and mojibake is valid UTF-8. This module names the
+  encodings found and points at the first affected cell, so the warning can be acted upon.
   """
 
   @windows_1252 "€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008DŽ\u008F\u0090‘’“”•–—˜™š›œ\u009DžŸ" <> List.to_string(Enum.to_list(0xA0..0xFF))
