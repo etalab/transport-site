@@ -535,3 +535,31 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "xsd-schema-version"
 msgstr "Validated against NeTEx XSD %{version}."
+
+#, elixir-autogen, elixir-format
+msgid "Badly encoded characters (e.g. “Ã©” instead of “é”)"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Characters not encoded in UTF-8 (shown as �)"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Detected encodings"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Encoding"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The schema requires UTF-8: the file should be saved again in UTF-8."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Unknown"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "A row without accents or special characters counts as UTF-8."
+msgstr ""
