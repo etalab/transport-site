@@ -11,12 +11,15 @@ defmodule Transport.IRVE.Validator.EncodingProbe do
   """
 
   @windows_1252 "€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008DŽ\u008F\u0090‘’“”•–—˜™š›œ\u009DžŸ" <> List.to_string(Enum.to_list(0xA0..0xFF))
+  # includes the Apple logo (U+F8FF, byte 0xF0), invisible in most fonts
   @mac_roman "ÄÅÇÉÑÖÜáàâäãåçéèêëíìîïñóòôöõúùûü†°¢£§•¶ß®©™´¨≠ÆØ∞±≤≥¥µ∂∑∏π∫ªºΩæø" <>
                "¿¡¬√ƒ≈∆«»… ÀÃÕŒœ–—“”‘’÷◊ÿŸ⁄€‹›ﬁﬂ‡·‚„‰ÂÊÁËÈÍÎÏÌÓÔÒÚÛÙıˆ˜¯˘˙˚¸˝˛ˇ"
   # byte => char for 0x80-0xFF, by IANA charset name; Windows-1252 tried first as far more common
-  @decode for {encoding, chars} <- [{"windows-1252", @windows_1252}, {"macintosh", @mac_roman}],
-              do: {encoding, Map.new(Enum.zip(0x80..0xFF, String.to_charlist(chars)))}
-  for {_, table} <- @decode, do: 128 = map_size(table)
+  @decode (for {encoding, chars} <- [{"windows-1252", @windows_1252}, {"macintosh", @mac_roman}] do
+             chars = String.to_charlist(chars)
+             if length(chars) != 128, do: raise("#{encoding}: #{length(chars)} chars, expected 128")
+             {encoding, Map.new(Enum.zip(0x80..0xFF, chars))}
+           end)
   # char => byte; for Windows-1252, C1 controls (as left by an earlier latin-1 decoding) also map to themselves
   @ascii Map.new(0..0x7F, &{&1, &1})
   @encode [
