@@ -3,14 +3,19 @@
 Retrouvez sur cette page les principales nouveautés chaque mois. transport.data est un projet open source dont le code est disponible sur [github](https://github.com/etalab/transport-site)
 
 ## Novembre 2026
+### ⚡ IRVE
+- **La [base consolidée par transport.data](https://transport.data.gouv.fr/datasets/base-nationale-des-points-de-recharge-pour-vehicules-electriques-en-france-irve) devient la référence nationale des points de recharge pour véhicules électriques en France**
+  * Base unique alimentée par les données publiées sur data.gouv.fr et Qualicharge par plus de 1 500 aménageurs et opérateurs
+  * Actualisée et dédoublonnée chaque nuit pour les données statiques
+  * Etat et disponibilité des points de recharge actualisés en temps réel
+  * Données conformes aux schémas nationaux IRVE statique et IRVE dynamique
+- Le schéma de données v3, qui sera officialisé mi 2027, est ouvert au alpha testeurs
+- Les points de charge supprimés/archivés par le producteur de données sont supprimés de la consolidation au bout de 7 jours (pour éviter les suppressions accidentelles) ;
+- Rapport de consolidation : pour une ressource non conforme au schéma, le résumé de la validation est désormais inclus dans le rapport.
 
 ### 🚌 NeTEx
 - Validateur : le nombre d'erreurs affiché est désormais correct (les avertissements ne sont plus inclus) ;
 - Rapport de validation : chaque message affiche son niveau de criticité (erreur, avertissement ou information).
-
-### ⚡ IRVE
-- Les points de charge supprimés/archivés par le producteur de données sont supprimés de la consolidation au bout de 7 jours (pour éviter les suppressions accidentelles) ;
-- Rapport de consolidation : pour une ressource non conforme au schéma, le résumé de la validation est désormais inclus.
 
 ### 🐞 Corrections
 - Correction de la mise en page du comparateur GTFS Diff ;
