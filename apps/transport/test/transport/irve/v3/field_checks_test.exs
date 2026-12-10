@@ -6,14 +6,11 @@ defmodule Transport.IRVE.V3.FieldChecksTest do
     DynamicFixtureGenerator,
     FieldChecks,
     StaticFixtureGenerator,
-    TarifsFixtureGenerator
+    TarifsFixtureGenerator,
+    Validator
   }
 
-  @files %{
-    statique: {StaticFixtureGenerator, "schema-irve-statique-v3.json"},
-    dynamique: {DynamicFixtureGenerator, "schema-irve-dynamique-v3.json"},
-    tarifs: {TarifsFixtureGenerator, "schema-irve-tarifs-v3.json"}
-  }
+  @generators %{statique: StaticFixtureGenerator, dynamique: DynamicFixtureGenerator, tarifs: TarifsFixtureGenerator}
 
   # Valid rows for the 3 files, consistent with each other.
   defp valid_rows do
@@ -30,9 +27,8 @@ defmodule Transport.IRVE.V3.FieldChecksTest do
   defp put_first(rows, field, value), do: List.update_at(rows, 0, &%{&1 | field => value})
 
   defp checks(rows, role) do
-    {generator, schema_file} = @files[role]
-    df = rows |> generator.to_csv() |> DataFrame.load_csv!(infer_schema_length: 0)
-    df |> FieldChecks.run(Transport.CachedFiles.read_json(schema_file)) |> DataFrame.new()
+    df = rows |> @generators[role].to_csv() |> DataFrame.load_csv!(infer_schema_length: 0)
+    df |> FieldChecks.run(Validator.schema(role)) |> DataFrame.new()
   end
 
   # `{row index, code}` of every failing check.
