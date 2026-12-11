@@ -19,5 +19,17 @@ defmodule TransportWeb.ValidationView do
   def warning_label("lon_lat_inverted"),
     do: dgettext("validations", "Longitude and latitude coordinates inverted")
 
+  def warning_label("has_non_utf8_characters"),
+    do: dgettext("validations", "Characters not encoded in UTF-8 (shown as �)")
+
+  def warning_label("has_mojibake"),
+    do: dgettext("validations", "Badly encoded characters (e.g. “Ã©” instead of “é”)")
+
   def warning_label(warning) when is_binary(warning), do: warning
+
+  def encoding_label("UTF-8"), do: "UTF-8"
+  def encoding_label("windows-1252"), do: "Windows-1252"
+  def encoding_label("macintosh"), do: "Mac Roman"
+  def encoding_label("unknown"), do: dgettext("validations", "Unknown")
+  def encoding_label(encoding) when is_binary(encoding), do: encoding
 end

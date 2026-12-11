@@ -12,6 +12,7 @@ defmodule Transport.IRVE.Validator.Summary do
     :column_errors,
     :error_samples,
     :warnings,
+    :encodings,
     :warning_samples
   ]
 
@@ -24,6 +25,7 @@ defmodule Transport.IRVE.Validator.Summary do
     :column_errors,
     :error_samples,
     :warnings,
+    :encodings,
     :warning_samples
   ]
 
@@ -37,6 +39,7 @@ defmodule Transport.IRVE.Validator.Summary do
     |> atomize_keys()
     |> Map.put_new(:warnings, %{})
     |> Map.put_new(:warning_samples, [])
+    |> Map.put_new(:encodings, %{})
     |> Map.update!(:error_samples, fn samples -> Enum.map(samples, &atomize_keys/1) end)
     |> Map.update!(:warning_samples, fn samples -> Enum.map(samples, &atomize_keys/1) end)
     |> then(&struct!(__MODULE__, &1))
