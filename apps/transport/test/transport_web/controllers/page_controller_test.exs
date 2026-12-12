@@ -171,6 +171,7 @@ defmodule TransportWeb.PageControllerTest do
       content = conn |> get(~p"/robots.txt") |> text_response(200)
       refute content =~ ~r(Disallow: \/\n)
       assert content =~ "Sitemap: http://127.0.0.1:5100/sitemap.txt"
+      assert content =~ "Disallow: /datasets/commune/\n"
     end
 
     test "disallow indexing everything in staging" do
