@@ -24,6 +24,7 @@ defmodule TransportWeb.DatasetController do
   @spec list_datasets(Plug.Conn.t(), map(), boolean) :: Plug.Conn.t()
   def list_datasets(%Plug.Conn{} = conn, %{} = params, count_by_region \\ false) do
     index = Transport.DatasetIndex.get()
+    # all the datasets matching the URL filters (across all pages, not just the current one)
     dataset_ids = dataset_ids_for(index, params)
     page_number = make_pagination_config(params).page_number
 
