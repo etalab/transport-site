@@ -47,6 +47,16 @@ defmodule TransportWeb.DatasetControllerTest do
     end
   end
 
+  test "listing pages past the last one are a 404", %{conn: conn} do
+    insert(:dataset)
+    Transport.DatasetIndex.refresh()
+
+    assert %{status: 200} = conn |> get(dataset_path(conn, :index, page: 1))
+    assert %{status: 404} = conn |> get(dataset_path(conn, :index, page: 2))
+    # an empty result keeps its (empty) first page
+    assert %{status: 200} = conn |> get(dataset_path(conn, :index, type: "inexistant"))
+  end
+
   test "the search custom message gets displayed", %{conn: conn} do
     conn = conn |> get(dataset_path(conn, :index, type: "public-transit"))
     html = html_response(conn, 200)
