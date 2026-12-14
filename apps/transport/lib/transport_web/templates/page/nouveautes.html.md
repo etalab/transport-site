@@ -1,6 +1,153 @@
 # Nouveautés du PAN
 
-Retrouvez sur cette page les principales nouveautés chaque mois.
+Retrouvez sur cette page les principales nouveautés chaque mois. transport.data est un projet open source dont le code est disponible sur [github](https://github.com/etalab/transport-site)
+
+## Novembre 2026
+### ⚡ IRVE
+- **La [base consolidée par transport.data](https://transport.data.gouv.fr/datasets/base-nationale-des-points-de-recharge-pour-vehicules-electriques-en-france-irve) devient la référence nationale des points de recharge pour véhicules électriques en France :**
+  - base unique alimentée par les données publiées sur data.gouv.fr et Qualicharge par plus de 1 500 aménageurs et opérateurs ;
+  - données statiques actualisées et dédoublonnées chaque nuit ;
+  - état et disponibilité des points de recharge actualisés en temps réel ;
+  - données conformes aux schémas nationaux IRVE statique et IRVE dynamique.
+- Le schéma de données v3, qui sera officialisé mi-2027, est ouvert aux alpha-testeurs ;
+- Les points de charge supprimés ou archivés par le producteur de données sont retirés de la consolidation au bout de 7 jours (pour éviter les suppressions accidentelles) ;
+- Rapport de consolidation : pour une ressource non conforme au schéma, le résumé de la validation est désormais inclus dans le rapport.
+
+### 🚌 NeTEx
+- Validateur : le nombre d'erreurs affiché est désormais correct (les avertissements ne sont plus inclus) ;
+- Rapport de validation : chaque message affiche son niveau de criticité (erreur, avertissement ou information).
+
+### 🐞 Corrections
+- Correction de la mise en page du comparateur GTFS Diff ;
+- Correction du lien vers GTFS Diff dans l'espace producteur (données améliorées par les réutilisateurs) ;
+- Les titres du sommaire des pages de contenu sont de nouveau cliquables ;
+- Lien vers la Licence Ouverte mis à jour sur la page des jeux de données.
+
+## Octobre 2026
+
+### 📂 Jeux de données
+- Nouvelle mise en page des ressources sur la page d'un jeu de données : grille en deux colonnes, qui passe sur une seule colonne sur les petits écrans ;
+- Réutilisations affichées plus rapidement : elles sont désormais importées chaque jour depuis data.gouv.fr (une nouvelle réutilisation peut mettre jusqu'à 24 h à apparaître).
+
+### 🗺️ Conversions
+- Noms des fichiers GeoJSON convertis simplifiés (sans l'extension `.zip` du fichier source).
+
+## Septembre 2026
+
+### 🚌 NeTEx
+- Rapport de validation : erreurs triées par criticité décroissante (affichage de la criticité à venir) ;
+- Affichage de la version de la XSD NeTEx utilisée pour la validation.
+
+### ♻️ Réutilisations
+- Nouvelle présentation des réutilisations sur la page d'un jeu de données : plus lisible, avec le nombre de réutilisations dans le menu et un message lorsqu'il n'y en a aucune ;
+- Le message invitant à partager ses réutilisations est mieux mis en valeur.
+
+### 🔒 Sécurité
+- Chiffrement des cookies de session (une reconnexion est nécessaire une fois).
+
+### 🚲 Vélos en libre-service
+- Correction de l'opérateur associé au flux GBFS Vélivert (Saint-Étienne).
+
+### 🐞 Corrections
+- Correction de boutons qui n'apparaissaient plus sur certaines pages.
+
+## Août 2026
+
+### 🚌 NeTEx
+- Choix automatique de la XSD selon la date de publication du fichier, en suivant les versions du profil France:
+  - Le profil France v2.4 utilise la XSD NeTEx v1.3.2.
+  - La date de publication est déduite du champs `PublicationTimestamp` présent dans l'archive.
+- Correction de l'affichage du rapport lorsque la ressource n'est pas valide.
+
+### 📧 Notifications
+- Nouveau texte de l'e-mail d'expiration des données, plus concis et qui rappelle l'impact pour l'information voyageur.
+
+### ⚡ IRVE
+- Rapport de consolidation : nouvelle colonne indiquant le statut de chaque ressource (nouvelle, déjà connue, supprimée de data.gouv.fr).
+
+### 🚲 Vélos et trottinettes en libre-service
+- Correction de l'opérateur associé au flux GBFS Leo&Go.
+
+## Juillet 2026
+
+### 🚗 Covoiturage
+- Textes d'aide dédiés aux lignes de covoiturage dans la recherche ;
+- Meilleur affichage des instructions relatives aux formats de données dans les résultats de recherche.
+
+### 🚌 GTFS
+- Mise à jour des règles du validateur MobilityData (version 8.0.1).
+
+### ⚡ IRVE
+- Rapport de consolidation plus lisible : statuts plus précis et messages d'erreur explicites.
+
+### 🚲 Vélos en libre-service
+- Ajout de Yélo (La Rochelle) aux opérateurs connus.
+
+## Juin 2026
+
+### ⚡ IRVE
+- Validateur à la demande : lien permanent vers les résultats de validation, pour les partager facilement ;
+- Validateur à la demande : avertissement lorsque les coordonnées semblent inversées (latitude et longitude) ;
+- Consolidation : redressement automatique des coordonnées inversées, qui plaçaient environ 15 % des points de charge dans l'océan ;
+- Consolidation : la puissance nominale n'est plus affichée avec des zéros superflus (`22` au lieu de `22.00000000`) ;
+- Arrêt de la consolidation « brute » non validée, remplacée par la consolidation validée et dédoublonnée.
+
+## Mai 2026
+
+### ⚡ IRVE
+- Règle de validation des adresses e-mail plus stricte, alignée sur Validata.
+
+### 🔌 API & temps réel
+- API : le `requestor_ref` des flux SIRI est exposé dans un champ dédié.
+
+### 🚲 Vélos en libre-service
+- Ajout de Yégo aux opérateurs GBFS connus.
+
+## Avril 2026
+
+### 🚌 NeTEx
+- Carte des arrêts et des tracés sur la page des ressources NeTEx ;
+- Détection des grandes fonctionnalités NeTEx utilisées par une ressource, selon les sous-profils du profil France ;
+- Métadonnées NeTEx (modes, réseaux, dates de validité, statistiques) disponibles dans l'API ;
+- Prise en compte du NeTEx dans le suivi de la fraîcheur et de la qualité des données (statistiques, pages AOM, backoffice) ;
+- Rapport de validation plus compact lorsque tout est valide.
+
+### ⚡ IRVE
+- Le validateur IRVE à la demande utilise désormais le validateur de transport.data.gouv.fr, le même que pour la consolidation nationale ;
+- Nouveau moteur d'agrégation des flux IRVE dynamiques.
+
+### ♿ Accessibilité
+- Navigation au clavier dans le menu principal.
+
+## Mars 2026
+
+### 🏛️ Identité
+- Nouveau logo et nouvelle dénomination « Ministère des Transports ».
+
+### 🚌 NeTEx
+- Nouveau rapport de validation, y compris pour la validation à la demande ;
+- Téléchargement du rapport de validation au format CSV ou Parquet ;
+- Statistiques sur les ressources NeTEx : réseaux, lignes, lieux d'arrêt et zones d'embarquement ;
+- Documentation en ligne des règles du profil France vérifiées par le validateur ;
+- Révision des règles du profil France.
+
+### 📡 GTFS-RT
+- Avertissement dans le rapport de validation lorsque les identifiants ne correspondent pas entre le GTFS et le GTFS-RT ;
+- Notification des producteurs lorsque la validation échoue avec une erreur fatale.
+
+### 🧭 Navigation
+- Barre de recherche sur les pages des jeux de données et des ressources ;
+- Menu principal amélioré, notamment sur mobile ;
+- Badge de notifications plus lisible ;
+- Date de dernière mise à jour d'une ressource affichée dès sa première historisation ;
+- Un clic sur le cœur d'un jeu de données suivi mène à la gestion de ce jeu de données dans l'espace producteur ou réutilisateur ;
+- Nom de l'entreprise (à partir de son numéro SIREN) affiché sur la page des jeux de données ;
+- Retrait de la couche des parkings relais dans l'explorateur, la base nationale ayant été déréférencée.
+
+### ⚡ IRVE
+- Consolidation dédoublonnée : suppression de tous les doublons restants ;
+- Qualicharge est désormais la source prioritaire lors du dédoublonnage ;
+- Exclusion des jeux de données produits par transport.data.gouv.fr de la consolidation.
 
 ## Février 2026
 
@@ -29,11 +176,6 @@ Retrouvez sur cette page les principales nouveautés chaque mois.
 - Ajout d'un menu de navigation dans le détail d'une ressource ;
 - Conversion GeoJSON moins mise en avant ;
 - Les ressources GTFS Flex expirées d'un dataset sont désormais identifiées comme telles.
-
-### ⚙️ Ops
-- Montée de version PostgreSQL (de 14 à 18) ;
-- Actualisation de la configuration ZFE ;
-- Ajout de la Suisse dans administrative_division.
 
 ## Janvier 2026
 
