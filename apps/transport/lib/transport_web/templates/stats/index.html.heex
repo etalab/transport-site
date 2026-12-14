@@ -254,4 +254,4 @@
     {live_render(@conn, TransportWeb.ProxyRequestsCountLive)}
   </div>
 </section>
-<script src={~p"/js/map.js"} />
+<script nonce={@conn.assigns[:csp_nonce_value]} src={~p"/js/map.js"} />

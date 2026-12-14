@@ -51,9 +51,9 @@
       <div class="panel no-padding">
         <div id="resource-geojson-info" class="p-24"></div>
         <div id="resource-geojson"></div>
-        <script src={~p"/js/mapgeojson.js"}>
+        <script nonce={@conn.assigns[:csp_nonce_value]} src={~p"/js/mapgeojson.js"}>
         </script>
-        <script>
+        <script nonce={@conn.assigns[:csp_nonce_value]}>
           document.addEventListener("DOMContentLoaded", function() {
             GenericGeojsonMap(
               'resource-geojson',
