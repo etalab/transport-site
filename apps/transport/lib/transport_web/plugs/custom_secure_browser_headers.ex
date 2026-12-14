@@ -61,8 +61,8 @@ defmodule TransportWeb.Plugs.CustomSecureBrowserHeaders do
         "report-uri" => ""
       }
       |> Enum.map(fn {directive, value} ->
-        extra = " #{additional_content(directive, mix_env, app_env) |> String.trim()}"
-        {directive, value <> extra}
+        extra = additional_content(directive, mix_env, app_env) |> String.trim()
+        {directive, if(extra == "", do: value, else: "#{value} #{extra}")}
       end)
       |> Enum.reject(fn {_, v} -> v == "" end)
       |> Enum.map_join(";", fn {k, v} -> "#{k} #{v}" end)
