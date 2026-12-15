@@ -4,15 +4,7 @@
 require('regenerator-runtime')
 const AutoComplete = require('@tarekraafat/autocomplete.js/dist/autoComplete')
 
-document.onkeydown = function (evt) {
-    evt = evt || window.event
-    if (evt.key === 'Escape' || evt.key === 'Esc') {
-        document.querySelector('#autoComplete').value = ''
-        document.querySelector('#autoComplete_list').innerHTML = ''
-    }
-}
-
-const autoCompletejs = new AutoComplete({
+new AutoComplete({
     data: {
         src: async () => {
             const query = document.querySelector('#autoComplete').value
@@ -36,7 +28,7 @@ const autoCompletejs = new AutoComplete({
             ]
             return data
         },
-        key: ['name'],
+        keys: ['name'],
         cache: false
     },
     selector: '#autoComplete',
@@ -44,7 +36,7 @@ const autoCompletejs = new AutoComplete({
     debounce: 200,
     highlight: true,
     searchEngine: (query, record) => {
-        record = record.name
+        if (!record) return
         // inspired by the 'loose' searchEngine, but that always matches
         query = query
             .replace(/ /g, '')
@@ -70,27 +62,6 @@ const autoCompletejs = new AutoComplete({
                 match.push(recordChar)
             }
             return match.join('')
-        }
-    },
-    events: {
-        input: {
-            keydown(event) {
-                switch (event.keyCode) {
-                    // Down/Up arrow
-                    case 40:
-                    case 38:
-                        event.preventDefault()
-                        event.keyCode === 40 ? autoCompletejs.next() : autoCompletejs.previous()
-                        break
-                    // Enter
-                    case 13:
-                        if (autoCompletejs.cursor >= 0) {
-                            event.preventDefault()
-                            autoCompletejs.select(event)
-                        }
-                        break
-                }
-            }
         }
     },
     resultsList: {
