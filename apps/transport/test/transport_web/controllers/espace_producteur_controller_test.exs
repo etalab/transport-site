@@ -1091,6 +1091,9 @@ defmodule TransportWeb.EspaceProducteurControllerTest do
       %DB.Contact{id: contact_id} = contact = insert_contact(%{datagouv_user_id: Ecto.UUID.generate()})
       conn = conn |> init_test_session(%{current_user: %{"id" => contact.datagouv_user_id, "is_producer" => true}})
 
+      file_uuid = TransportWeb.UploadedFile.store!(@gtfs_path)
+      {:ok, uploaded_path} = TransportWeb.UploadedFile.fetch_path(file_uuid)
+
       Datagouvfr.Client.Resources.Mock
       |> expect(:update, fn %Plug.Conn{},
                             %{
@@ -1098,7 +1101,7 @@ defmodule TransportWeb.EspaceProducteurControllerTest do
                               "format" => "GTFS",
                               "title" => "Test",
                               "resource_file" => %Plug.Upload{
-                                path: @gtfs_path,
+                                path: ^uploaded_path,
                                 filename: "GTFS.zip"
                               }
                             } = _params ->
@@ -1116,7 +1119,7 @@ defmodule TransportWeb.EspaceProducteurControllerTest do
                  "title" => "Test",
                  "resource_file" => %{
                    "filename" => "GTFS.zip",
-                   "path" => @gtfs_path
+                   "uuid" => file_uuid
                  }
                }
              )
@@ -1132,6 +1135,32 @@ defmodule TransportWeb.EspaceProducteurControllerTest do
                  }
                }
              ] = DB.Repo.all(DB.FeatureUsage)
+    end
+
+    test "post_file never uses a file path sent by the client", %{conn: conn} do
+      %DB.Dataset{datagouv_id: dataset_datagouv_id} = insert(:dataset)
+      conn = conn |> init_session_for_producer()
+
+      post_file = fn resource_file ->
+        Datagouvfr.Client.User.Mock |> expect(:me, fn _conn -> [] end)
+
+        conn
+        |> post(espace_producteur_path(conn, :post_file, dataset_datagouv_id), %{
+          "format" => "GTFS",
+          "title" => "Test",
+          "resource_file" => Map.put(resource_file, "filename", "GTFS.zip")
+        })
+        |> redirected_to(302)
+      end
+
+      # No expectation on `Datagouvfr.Client.Resources.Mock` here: nothing is sent to data.gouv.fr
+      assert post_file.(%{"uuid" => "/etc/hosts"}) == espace_producteur_path(conn, :espace_producteur)
+
+      # The former `path` field is not a file anymore: the data.gouv.fr client gets plain params, which it ignores
+      Datagouvfr.Client.Resources.Mock
+      |> expect(:update, fn _conn, %{"resource_file" => %{"path" => "/etc/hosts"}} -> {:error, "no file to upload"} end)
+
+      assert post_file.(%{"path" => "/etc/hosts"}) == espace_producteur_path(conn, :espace_producteur)
     end
 
     test "we can show the delete confirmation page", %{conn: conn} do

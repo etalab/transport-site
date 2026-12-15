@@ -249,8 +249,9 @@ defmodule TransportWeb.EspaceProducteurController do
   instead of rendering again the form: it’s a suboptimal experience, can be improved.
   """
   @spec post_file(Plug.Conn.t(), map) :: Plug.Conn.t()
-  def post_file(conn, %{"resource_file" => %{"filename" => filename, "path" => path}} = params) do
-    post_file(conn, Map.put(params, "resource_file", %Plug.Upload{filename: filename, path: path}))
+  def post_file(conn, %{"resource_file" => %{"filename" => filename, "uuid" => file_uuid}} = params) do
+    # The form carries a UUID, not a path, to prevent arbitrary path forging
+    post_uploaded_file(conn, params, filename, TransportWeb.UploadedFile.fetch_path(file_uuid))
   end
 
   def post_file(conn, %{"dataset_datagouv_id" => dataset_datagouv_id} = params) do
@@ -299,6 +300,18 @@ defmodule TransportWeb.EspaceProducteurController do
         |> put_flash(:error, dgettext("resource", "Unable to upload file"))
         |> redirect(to: ~p"/espace_producteur")
     end
+  end
+
+  # Known UUID: post the stored file as a regular upload
+  defp post_uploaded_file(conn, params, filename, {:ok, path}) do
+    post_file(conn, Map.put(params, "resource_file", %Plug.Upload{filename: filename, path: path}))
+  end
+
+  # Malformed UUID or no such file: nothing is sent to data.gouv.fr
+  defp post_uploaded_file(conn, _params, _filename, :error) do
+    conn
+    |> put_flash(:error, dgettext("resource", "Unable to upload file"))
+    |> redirect(to: ~p"/espace_producteur")
   end
 
   def discussions(%Plug.Conn{} = conn, _params) do
