@@ -32,6 +32,7 @@ new AutoComplete({
         cache: false
     },
     selector: '#autoComplete',
+    submit: true,
     threshold: 1,
     debounce: 200,
     highlight: true,
@@ -92,6 +93,8 @@ document.addEventListener('keydown', function (event) {
 })
 
 document.querySelector('#autoComplete').addEventListener('selection', function (event) {
+    // A suggestion was picked: follow it instead of submitting the search form
+    event.detail.event.preventDefault()
     const selection = event.detail.selection.value
 
     // Log the selected value
