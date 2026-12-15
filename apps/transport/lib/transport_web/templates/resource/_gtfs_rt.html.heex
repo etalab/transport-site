@@ -123,4 +123,4 @@
     </details>
   <% end %>
 </div>
-<script defer type="text/javascript" src={~p"/js/clipboard.js"} />
+<script nonce={Map.get(@conn.assigns, :csp_nonce_value)} defer type="text/javascript" src={~p"/js/clipboard.js"} />

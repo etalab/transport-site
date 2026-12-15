@@ -89,9 +89,9 @@
           </div>
         <% end %>
       </div>
-      <script src={~p"/js/resourceviz.js"}>
+      <script nonce={@conn.assigns[:csp_nonce_value]} src={~p"/js/resourceviz.js"}>
       </script>
-      <script>
+      <script nonce={@conn.assigns[:csp_nonce_value]}>
         document.addEventListener("DOMContentLoaded", function() {
           createMap('map', "<%= displayResource.url %>", "<%= displayResource.format %>", "<%= get_session(@conn, :locale) %>")
         })
@@ -292,11 +292,11 @@
     </div>
   </div>
 </div>
-<script src={~p"/js/datasetmap.js"}>
+<script nonce={@conn.assigns[:csp_nonce_value]} src={~p"/js/datasetmap.js"}>
 </script>
-<script>
+<script nonce={@conn.assigns[:csp_nonce_value]}>
   document.addEventListener("DOMContentLoaded", function() {
     createDatasetMap('dataset-covered-area-map', "<%= @dataset.datagouv_id %>")
   })
 </script>
-<script src={~p"/js/utils.js"} />
+<script nonce={@conn.assigns[:csp_nonce_value]} src={~p"/js/utils.js"} />
