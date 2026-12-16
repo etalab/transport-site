@@ -40,6 +40,10 @@ defmodule Transport.UntrustedURL do
     end
   end
 
+  @doc "`Req.request/1` through `Transport.UntrustedURL.ReqAdapter`, which checks each request and redirect."
+  def request(options),
+    do: Transport.Req.impl().request(Keyword.put(options, :adapter, &Transport.UntrustedURL.ReqAdapter.run/1))
+
   @spec public_address?(:inet.ip_address()) :: boolean()
   def public_address?({_, _, _, _} = ip), do: not Enum.any?(@ipv4_non_public, &in_range?(ip, &1))
 
@@ -52,6 +56,7 @@ defmodule Transport.UntrustedURL do
     case if(String.valid?(url), do: URI.new(url), else: {:error, url}) do
       {:ok, %URI{scheme: scheme}} when scheme not in ["http", "https"] -> {:error, :unsupported_scheme}
       {:ok, %URI{host: host}} when host in [nil, ""] -> {:error, :missing_host}
+      {:ok, %URI{port: port}} when port not in 1..65_535 -> {:error, :invalid_url}
       {:ok, uri} -> {:ok, uri}
       {:error, _} -> {:error, :invalid_url}
     end

@@ -119,6 +119,7 @@ defmodule TransportWeb.SIRIQuerierLiveTest do
     assert options[:body] =~ "<siri:RequestorRef>#{requestor_ref}</siri:RequestorRef>"
 
     assert options |> Keyword.delete(:body) |> Enum.sort() == [
+             adapter: &Transport.UntrustedURL.ReqAdapter.run/1,
              compressed: false,
              headers: [{"content-type", "text/xml"}],
              method: :post,

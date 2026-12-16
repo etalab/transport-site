@@ -76,7 +76,7 @@ defmodule TransportWeb.Live.SIRIQuerierLive do
     socket = socket |> assign(:siri_query, generate_query(socket))
     # Improvement opportunity: make sure to set proper limits to avoid DOS?
     socket =
-      case Transport.Req.impl().request(
+      case Transport.UntrustedURL.request(
              method: :post,
              url: socket.assigns[:endpoint_url],
              body: socket.assigns[:siri_query],

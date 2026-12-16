@@ -181,7 +181,9 @@ defmodule Transport.UntrustedURLTest do
           {"//example.com/gbfs.json", :unsupported_scheme},
           {"http://", :missing_host},
           {"http:///etc/passwd", :missing_host},
-          {"http://exa mple.com", :invalid_url}
+          {"http://exa mple.com", :invalid_url},
+          {"http://example.com:0/", :invalid_url},
+          {"http://example.com:65536/", :invalid_url}
         ] do
       test "#{url}" do
         test_pid = self()
