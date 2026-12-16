@@ -55,7 +55,7 @@ defmodule TransportWeb.Plugs.CustomSecureBrowserHeaders do
         # to evaluate its dynamic expressions. This weakens CSP but Vega does
         # not support a no-eval mode. See https://github.com/vega/vega/issues/2047
         "script-src" =>
-          "'self' 'nonce-#{nonce}' 'unsafe-eval' https://stats.data.gouv.fr/matomo.js https://metabase.transport.data.gouv.fr/app/embed.js",
+          "'self' 'nonce-#{nonce}' 'unsafe-eval' https://stats.data.gouv.fr https://metabase.transport.data.gouv.fr",
         "frame-src" => "https://*.dailymotion.com http://metabase.transport.data.gouv.fr",
         "style-src" => "'self' 'nonce-#{nonce}' #{vega_hash_values}",
         "report-uri" => ""

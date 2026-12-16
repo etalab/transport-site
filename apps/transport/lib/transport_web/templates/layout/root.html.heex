@@ -28,13 +28,6 @@
     <link rel="alternate" type="application/atom+xml" href={url(~p"/atom.xml")} title="Resources feed" />
     <link type="text/plain" rel="author" href={url(~p"/humans.txt")} />
     <%= if assigns[:mix_env] == :prod do %>
-      <!-- Polyfill for css grid-->
-      <script nonce={@conn.assigns[:csp_nonce_value]} type="text/javascript">
-        if(/MSIE \d|Trident.*rv:/.test(navigator.userAgent)) {
-          document.write('<script src="https://unpkg.com/@babel/polyfill@7.0.0/dist/polyfill.js"><\/script>');
-          document.write('<script src="https://unpkg.com/url-polyfill@1.0.14/url-polyfill.js"><\/script>');
-        }
-      </script>
       <!-- Matomo -->
       <script nonce={@conn.assigns[:csp_nonce_value]} type="text/javascript">
         var _paq = _paq || [];
