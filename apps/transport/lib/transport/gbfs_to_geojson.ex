@@ -230,7 +230,11 @@ defmodule Transport.GbfsToGeojson do
 
   @spec fetch_gbfs_endpoint!(binary()) :: map()
   defp fetch_gbfs_endpoint!(url) do
-    %{status_code: 200, body: body} = http_client().get!(url)
+    # No compression: decompressed size is not capped yet (gzip bomb).
+    # No redirect or retry: a malicious or bogus feed could otherwise hold the request open far longer.
+    {:ok, %Req.Response{status: 200, body: body}} =
+      Transport.UntrustedURL.request(url: url, compressed: false, raw: true, redirect: false, retry: false)
+
     Jason.decode!(body)
   end
 
@@ -238,6 +242,4 @@ defmodule Transport.GbfsToGeojson do
   defp feed_url_from_payload(payload, feed_name) do
     GBFSMetadata.feed_url_by_name(payload, feed_name)
   end
-
-  defp http_client, do: Transport.Shared.Wrapper.HTTPoison.impl()
 end
