@@ -164,10 +164,7 @@ defmodule Transport.GbfsToGeojsonTest do
     test "endpoint unavailable" do
       gbfs_endpoint = "gbfs.json"
 
-      Transport.HTTPoison.Mock
-      |> expect(:get!, fn ^gbfs_endpoint ->
-        %{status: 500, body: "maintenance en cours"}
-      end)
+      expect_get(gbfs_endpoint, "maintenance en cours", 500)
 
       assert %{} == Transport.GbfsToGeojson.gbfs_geojsons(gbfs_endpoint, %{})
     end
@@ -203,11 +200,20 @@ defmodule Transport.GbfsToGeojsonTest do
     }
   end
 
-  defp set_gbfs_entrypoint_expect(entrypoint_url, feeds) do
-    Transport.HTTPoison.Mock
-    |> expect(:get!, fn ^entrypoint_url ->
-      %{status_code: 200, body: gbfs_entry_point(feeds)}
+  defp expect_get(url, body, status \\ 200) do
+    adapter = &Transport.UntrustedURL.ReqAdapter.run/1
+    response = Req.Response.new(status: status, body: body)
+
+    Transport.Req.Mock
+    |> expect(:request, fn [adapter: ^adapter, url: ^url, compressed: false, raw: true, redirect: false, retry: false] =
+                             options ->
+      # Real Req validates the options and runs its steps; only the network is stubbed
+      Req.request(Keyword.put(options, :adapter, fn request -> {request, response} end))
     end)
+  end
+
+  defp set_gbfs_entrypoint_expect(entrypoint_url, feeds) do
+    expect_get(entrypoint_url, gbfs_entry_point(feeds))
   end
 
   defp gbfs_entry_point(feeds) do
@@ -262,120 +268,99 @@ defmodule Transport.GbfsToGeojsonTest do
   end
 
   defp set_station_information_expect do
-    Transport.HTTPoison.Mock
-    |> expect(:get!, fn "station_information.json" ->
-      %{
-        status_code: 200,
-        body: station_information("2.3")
-      }
-    end)
+    expect_get("station_information.json", station_information("2.3"))
   end
 
   defp set_station_information_30_expect do
-    Transport.HTTPoison.Mock
-    |> expect(:get!, fn "station_information.json" ->
-      %{
-        status_code: 200,
-        body: station_information("3.0")
-      }
-    end)
+    expect_get("station_information.json", station_information("3.0"))
   end
 
   defp set_station_status_expect(custom_response \\ nil) do
-    Transport.HTTPoison.Mock
-    |> expect(:get!, fn "station_status.json" ->
+    expect_get(
+      "station_status.json",
       custom_response ||
-        %{
-          status_code: 200,
-          body: """
-          {
-            "data": {
-              "stations": [
-                {
-                  "num_bikes_available": 0,
-                  "num_docks_available": 0,
-                  "a_field": "coucou",
-                  "station_id": "1"
-                },
-                {
-                  "num_bikes_available": 3,
-                  "num_docks_available": 12,
-                  "num_vehicles_available": 3,
-                  "station_id": "2"
-                },
-                {
-                  "num_bikes_available": 16,
-                  "station_id": "does not exist"
-                }
-              ]
-            }
+        """
+        {
+          "data": {
+            "stations": [
+              {
+                "num_bikes_available": 0,
+                "num_docks_available": 0,
+                "a_field": "coucou",
+                "station_id": "1"
+              },
+              {
+                "num_bikes_available": 3,
+                "num_docks_available": 12,
+                "num_vehicles_available": 3,
+                "station_id": "2"
+              },
+              {
+                "num_bikes_available": 16,
+                "station_id": "does not exist"
+              }
+            ]
           }
-          """
         }
-    end)
+        """
+    )
   end
 
   defp set_free_bike_status_expect do
-    Transport.HTTPoison.Mock
-    |> expect(:get!, fn "free_bike_status.json" ->
-      %{
-        status_code: 200,
-        body: """
-          {
-            "data": {
-                "bikes": [
-                    {
-                        "bike_id": "bike1",
-                        "is_disabled": false,
-                        "is_reserved": false,
-                        "lat": 45.195638,
-                        "lon": 5.723688
-                    },
-                    {
-                        "vehicle_type_id": "ebike",
-                        "station_id" : "1"
-                    }
-                ]
-            }
-        }
-        """
+    expect_get(
+      "free_bike_status.json",
+      """
+        {
+          "data": {
+              "bikes": [
+                  {
+                      "bike_id": "bike1",
+                      "is_disabled": false,
+                      "is_reserved": false,
+                      "lat": 45.195638,
+                      "lon": 5.723688
+                  },
+                  {
+                      "vehicle_type_id": "ebike",
+                      "station_id" : "1"
+                  }
+              ]
+          }
       }
-    end)
+      """
+    )
   end
 
   defp set_geofencing_expect do
-    Transport.HTTPoison.Mock
-    |> expect(:get!, fn "geofencing_zones.json" ->
-      %{
-        status_code: 200,
-        body: """
-          {
-            "data": {
-                "geofencing_zones": {
-                    "type": "FeatureCollection",
-                    "features": [
-                        {
-                            "type": "Feature",
-                            "geometry": {
-                                "type": "MultiPolygon",
-                                "coordinates": [
-                                    [[[0,0],[0,1],[1,1],[0,0]]]]
-                            },
-                            "properties": {
-                                "name": "zone_0"
-                            }
-                        }
-                    ]
-                },
-                "global_rules": [{
-                  "ride_start_allowed": true,
-                  "ride_end_allowed": true,
-                  "ride_through_allowed": true
-                }]
-            }
-        }
-        """
+    expect_get(
+      "geofencing_zones.json",
+      """
+        {
+          "data": {
+              "geofencing_zones": {
+                  "type": "FeatureCollection",
+                  "features": [
+                      {
+                          "type": "Feature",
+                          "geometry": {
+                              "type": "MultiPolygon",
+                              "coordinates": [
+                                  [[[0,0],[0,1],[1,1],[0,0]]]]
+                          },
+                          "properties": {
+                              "name": "zone_0"
+                          }
+                      }
+                  ]
+              },
+              "global_rules": [{
+                "ride_start_allowed": true,
+                "ride_end_allowed": true,
+                "ride_through_allowed": true
+              }]
+          }
       }
-    end)
+      """
+    )
   end
 end
