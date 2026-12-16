@@ -1,4 +1,5 @@
 const AutoComplete = require('@tarekraafat/autocomplete.js/dist/autoComplete')
+const { sanitizeHtml } = require('./lib/sanitize-html.js')
 
 new AutoComplete({
     data: {
@@ -30,14 +31,15 @@ new AutoComplete({
         element: (list, data) => {
             if (!data.results.length) {
                 const message = document.createElement('li')
-                message.innerHTML = `Pas de résultats pour "<span class="autoComplete_highlighted">${data.query}</span>"`
+                message.innerHTML = sanitizeHtml(`Pas de résultats pour "<span class="autoComplete_highlighted">${data.query}</span>"`)
                 list.prepend(message)
             }
         }
     },
     resultItem: {
         element: (source, data) => {
-            source.innerHTML = `<div><span class="autocomplete_name">${data.match}</span><span class="autocomplete_type">adresse</span></div>`
+            const html = `<div><span class="autocomplete_name">${data.match}</span><span class="autocomplete_type">adresse</span></div>`
+            source.innerHTML = sanitizeHtml(html)
         },
         tag: 'li',
         highlight: 'autoComplete_highlighted',

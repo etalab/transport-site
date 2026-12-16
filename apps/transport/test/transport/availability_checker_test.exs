@@ -85,16 +85,27 @@ defmodule Transport.AvailabilityCheckerTest do
     test_fallback_to_stream(403)
   end
 
-  test "redirection for Google Drive" do
+  test "303 redirect to 200 is available" do
+    # Hackney's default redirect whitelist doesn't include 303 on HEAD/GET.
+    # force_redirect: true makes it follow 303 redirects regardless of method.
     expect(Transport.HTTPoison.Mock, :head, fn _url, [], [follow_redirect: true, hackney: [force_redirect: true]] ->
       {:ok, %HTTPoison.Response{status_code: 200}}
     end)
 
-    assert AvailabilityChecker.available?("GTFS", "https://drive.google.com/test_url")
+    assert AvailabilityChecker.available?("GTFS", "https://example.com/gtfs.zip")
+  end
+
+  test "303 redirect to non-200 is unavailable" do
+    # The final status after following the redirect determines availability.
+    expect(Transport.HTTPoison.Mock, :head, fn _url, [], [follow_redirect: true, hackney: [force_redirect: true]] ->
+      {:ok, %HTTPoison.Response{status_code: 400}}
+    end)
+
+    refute AvailabilityChecker.available?("GTFS", "https://example.com/gtfs.zip")
   end
 
   defp mock_head_with_status(status_code) do
-    expect(Transport.HTTPoison.Mock, :head, fn _url, [], [follow_redirect: true] ->
+    expect(Transport.HTTPoison.Mock, :head, fn _url, [], [follow_redirect: true, hackney: [force_redirect: true]] ->
       {:ok, %HTTPoison.Response{status_code: status_code}}
     end)
   end

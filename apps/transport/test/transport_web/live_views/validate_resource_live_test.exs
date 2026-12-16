@@ -104,8 +104,10 @@ defmodule Transport.TransportWeb.Live.ValidateResourceLiveTest do
     assert [
              {"input", [{"name", "_csrf_token"}, {"type", "hidden"}, {"hidden", ""}, {"value", _}], []},
              {"input", [{"type", "hidden"}, {"name", "resource_file[filename]"}, {"value", "gtfs.zip"}], []},
-             {"input", [{"type", "hidden"}, {"name", "resource_file[path]"}, {"value", _}], []}
+             {"input", [{"type", "hidden"}, {"name", "resource_file[uuid]"}, {"value", file_uuid}], []}
            ] = content |> Floki.find(~s|input[type="hidden"]|)
+
+    assert {:ok, _path} = TransportWeb.UploadedFile.fetch_path(file_uuid)
   end
 
   test "error case for a GTFS, new resource", %{conn: conn} do

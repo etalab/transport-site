@@ -7,5 +7,5 @@
     content: '<%= autocomplete_translations() |> Map.fetch!("results-description") %>';
   }
 </style>
-<script src={~p"/js/autocomplete.js"}>
+<script nonce={@conn.assigns[:csp_nonce_value]} src={~p"/js/autocomplete.js"}>
 </script>

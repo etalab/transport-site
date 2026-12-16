@@ -22,4 +22,4 @@ siri_querier_params = [endpoint_url: @resource.url, requestor_ref: requestor_ref
   </.link>
 </div>
 
-<script defer type="text/javascript" src={~p"/js/clipboard.js"} />
+<script nonce={@conn.assigns[:csp_nonce_value]} defer type="text/javascript" src={~p"/js/clipboard.js"} />

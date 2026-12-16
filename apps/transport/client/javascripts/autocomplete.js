@@ -3,16 +3,9 @@
 // https://github.com/babel/babel/issues/9849
 require('regenerator-runtime')
 const AutoComplete = require('@tarekraafat/autocomplete.js/dist/autoComplete')
+const { sanitizeHtml } = require('./lib/sanitize-html.js')
 
-document.onkeydown = function (evt) {
-    evt = evt || window.event
-    if (evt.key === 'Escape' || evt.key === 'Esc') {
-        document.querySelector('#autoComplete').value = ''
-        document.querySelector('#autoComplete_list').innerHTML = ''
-    }
-}
-
-const autoCompletejs = new AutoComplete({
+new AutoComplete({
     data: {
         src: async () => {
             const query = document.querySelector('#autoComplete').value
@@ -36,15 +29,16 @@ const autoCompletejs = new AutoComplete({
             ]
             return data
         },
-        key: ['name'],
+        keys: ['name'],
         cache: false
     },
     selector: '#autoComplete',
+    submit: true,
     threshold: 1,
     debounce: 200,
     highlight: true,
     searchEngine: (query, record) => {
-        record = record.name
+        if (!record) return
         // inspired by the 'loose' searchEngine, but that always matches
         query = query
             .replace(/ /g, '')
@@ -57,7 +51,8 @@ const autoCompletejs = new AutoComplete({
         const fullMatchPos = recordLowerCase.indexOf(query)
         if (fullMatchPos >= 0) {
             // full query match has priority
-            return `${record.slice(0, fullMatchPos)}<span class="autoComplete_highlighted">${record.slice(fullMatchPos, fullMatchPos + query.length)}</span>${record.slice(fullMatchPos + query.length)}`
+            const html = `${record.slice(0, fullMatchPos)}<span class="autoComplete_highlighted">${record.slice(fullMatchPos, fullMatchPos + query.length)}</span>${record.slice(fullMatchPos + query.length)}`
+            return sanitizeHtml(html)
         } else {
             const match = []
             let searchPosition = 0
@@ -69,28 +64,7 @@ const autoCompletejs = new AutoComplete({
                 }
                 match.push(recordChar)
             }
-            return match.join('')
-        }
-    },
-    events: {
-        input: {
-            keydown(event) {
-                switch (event.keyCode) {
-                    // Down/Up arrow
-                    case 40:
-                    case 38:
-                        event.preventDefault()
-                        event.keyCode === 40 ? autoCompletejs.next() : autoCompletejs.previous()
-                        break
-                    // Enter
-                    case 13:
-                        if (autoCompletejs.cursor >= 0) {
-                            event.preventDefault()
-                            autoCompletejs.select(event)
-                        }
-                        break
-                }
-            }
+            return sanitizeHtml(match.join(''))
         }
     },
     resultsList: {
@@ -102,7 +76,8 @@ const autoCompletejs = new AutoComplete({
     },
     resultItem: {
         element: (source, data) => {
-            source.innerHTML = `<div><span class="autocomplete_name">${data.match}</span><span class="autocomplete_type">${labels[data.value.type] || ''}</span></div>`
+            const html = `<div><span class="autocomplete_name">${data.match}</span><span class="autocomplete_type">${labels[data.value.type] || ''}</span></div>`
+            source.innerHTML = sanitizeHtml(html)
         },
         tag: 'li',
         highlight: 'autoComplete_highlighted',
@@ -121,6 +96,8 @@ document.addEventListener('keydown', function (event) {
 })
 
 document.querySelector('#autoComplete').addEventListener('selection', function (event) {
+    // A suggestion was picked: follow it instead of submitting the search form
+    event.detail.event.preventDefault()
     const selection = event.detail.selection.value
 
     // Log the selected value

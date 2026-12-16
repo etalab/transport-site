@@ -24,15 +24,29 @@ defmodule TransportWeb.DatasetController do
   @spec list_datasets(Plug.Conn.t(), map(), boolean) :: Plug.Conn.t()
   def list_datasets(%Plug.Conn{} = conn, %{} = params, count_by_region \\ false) do
     index = Transport.DatasetIndex.get()
+    # all the datasets matching the URL filters (across all pages, not just the current one)
     dataset_ids = dataset_ids_for(index, params)
+    page_number = make_pagination_config(params).page_number
 
+    # Low cost short-circuit to avoid rendering pages that are past the pagination end, which is computable
+    if page_number > last_page_number(dataset_ids) do
+      not_found(conn)
+    else
+      render_datasets(conn, params, count_by_region, index, dataset_ids, page_number)
+    end
+  end
+
+  defp last_page_number(dataset_ids),
+    do: max(1, ceil(length(dataset_ids) / DB.Repo.scrivener_defaults()[:page_size]))
+
+  defp render_datasets(conn, params, count_by_region, index, dataset_ids, page_number) do
     datasets =
       DB.Dataset.base_query()
       |> preload(:resources)
       |> where([d], d.id in ^dataset_ids)
       |> order_by([d], fragment("array_position(?, ?)", ^dataset_ids, d.id))
       |> preload_spatial_areas()
-      |> DB.Repo.paginate(page: make_pagination_config(params).page_number)
+      |> DB.Repo.paginate(page: page_number)
 
     conn
     |> maybe_assign_regions(count_by_region, index, dataset_ids)
@@ -433,15 +447,17 @@ defmodule TransportWeb.DatasetController do
   end
 
   @spec redirect_to_dataset(Plug.Conn.t(), DB.Dataset.t() | nil) :: Plug.Conn.t()
-  defp redirect_to_dataset(conn, nil) do
+  defp redirect_to_dataset(conn, nil), do: not_found(conn)
+
+  defp redirect_to_dataset(conn, %DB.Dataset{} = dataset) do
+    redirect(conn, to: ~p"/datasets/#{dataset.slug}")
+  end
+
+  defp not_found(conn) do
     conn
     |> put_status(:not_found)
     |> put_view(ErrorView)
     |> render("404.html")
-  end
-
-  defp redirect_to_dataset(conn, %DB.Dataset{} = dataset) do
-    redirect(conn, to: ~p"/datasets/#{dataset.slug}")
   end
 
   @spec get_name(Ecto.Queryable.t(), binary()) :: binary()

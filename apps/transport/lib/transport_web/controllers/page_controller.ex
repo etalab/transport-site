@@ -118,6 +118,12 @@ defmodule TransportWeb.PageController do
     Disallow: /validation/*
     Disallow: /login/*
     Disallow: /resources/conversions/*
+    Disallow: /datasets?
+    Disallow: /datasets/region/
+    Disallow: /datasets/departement/
+    Disallow: /datasets/epci/
+    Disallow: /datasets/commune/
+    Disallow: /datasets/offer/
     Sitemap: #{url(~p"/sitemap.txt")}
     """
   end

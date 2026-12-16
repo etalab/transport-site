@@ -26,7 +26,7 @@ defmodule TransportWeb.Live.ValidateResourceLive do
   * `@show_upload`: Boolean. Toggles between the upload form and the validation result/loader.
   * `@multi_validation`: The `%DB.MultiValidation{}` struct tracking the job status and errors.
   * `@uploaded_filename`: The original name of the client-side file.
-  * `@uploaded_path`: The temporary path of the file on the server.
+  * `@uploaded_file_uuid`: The UUID of the file on the server (see `TransportWeb.UploadedFile`).
   """
   use TransportWeb, :live_view
   use TransportWeb.InputHelpers
@@ -62,7 +62,7 @@ defmodule TransportWeb.Live.ValidateResourceLive do
               uploads={@uploads}
               multi_validation={@multi_validation}
               uploaded_filename={@uploaded_filename}
-              uploaded_path={@uploaded_path}
+              uploaded_file_uuid={@uploaded_file_uuid}
             />
           <% else %>
             <.upload_file :if={display_file_upload?(@changeset)} datagouv_resource={@datagouv_resource} f={f} />
@@ -104,7 +104,7 @@ defmodule TransportWeb.Live.ValidateResourceLive do
                 uploads={@uploads}
                 multi_validation={@multi_validation}
                 uploaded_filename={@uploaded_filename}
-                uploaded_path={@uploaded_path}
+                uploaded_file_uuid={@uploaded_file_uuid}
               />
             <% else %>
               <.upload_file :if={display_file_upload?(@changeset)} datagouv_resource={@datagouv_resource} f={f} />
@@ -158,7 +158,7 @@ defmodule TransportWeb.Live.ValidateResourceLive do
       socket={@socket}
     />
     <input :if={@uploaded_filename} type="hidden" name="resource_file[filename]" value={@uploaded_filename} />
-    <input :if={@uploaded_path} type="hidden" name="resource_file[path]" value={@uploaded_path} />
+    <input :if={@uploaded_file_uuid} type="hidden" name="resource_file[uuid]" value={@uploaded_file_uuid} />
     """
   end
 
@@ -322,7 +322,7 @@ defmodule TransportWeb.Live.ValidateResourceLive do
     |> assign(:show_upload, true)
     |> assign(:multi_validation, nil)
     |> assign(:uploaded_filename, nil)
-    |> assign(:uploaded_path, nil)
+    |> assign(:uploaded_file_uuid, nil)
   end
 
   @impl Phoenix.LiveView
@@ -355,21 +355,18 @@ defmodule TransportWeb.Live.ValidateResourceLive do
 
   defp handle_progress(:zip, entry, socket) do
     if entry.done? do
-      [{multi_validation, path, client_name}] =
+      [{multi_validation, file_uuid, client_name}] =
         consume_uploaded_entries(socket, :zip, fn %{path: path},
                                                   %Phoenix.LiveView.UploadEntry{client_name: client_name} ->
-          filename = Ecto.UUID.generate()
-          stream_to_s3(path, filename)
+          file_uuid = TransportWeb.UploadedFile.store!(path)
+          stream_to_s3(path, file_uuid)
 
           multi_validation =
-            create_multi_validation_for_file(filename, changeset_value(socket.assigns.changeset, :format))
+            create_multi_validation_for_file(file_uuid, changeset_value(socket.assigns.changeset, :format))
 
           dispatch_validation_job(multi_validation)
 
-          destination = System.tmp_dir!() |> Path.join(filename)
-          File.cp!(path, destination)
-
-          {:ok, {multi_validation, destination, client_name}}
+          {:ok, {multi_validation, file_uuid, client_name}}
         end)
 
       schedule_next_update()
@@ -377,7 +374,7 @@ defmodule TransportWeb.Live.ValidateResourceLive do
       {:noreply,
        assign(socket, %{
          multi_validation: multi_validation,
-         uploaded_path: path,
+         uploaded_file_uuid: file_uuid,
          uploaded_filename: client_name,
          show_upload: false
        })}
