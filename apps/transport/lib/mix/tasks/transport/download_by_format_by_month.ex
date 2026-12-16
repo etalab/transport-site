@@ -2,6 +2,12 @@ defmodule Mix.Tasks.Transport.DownloadByFormatByMonth do
   @moduledoc """
   Download counts by format and month, exported as CSV.
 
+  Counts come from the data.gouv.fr metrics API (`DB.ResourceMonthlyMetric`), not from the proxy:
+  see `Mix.Tasks.Transport.ProxyRequestsByFormatByMonth` for proxy traffic.
+
+  Only resources currently in the database are counted, with their current format: past months
+  may change from one export to the next.
+
   ## Usage
 
       mix Transport.DownloadByFormatByMonth [--output FILE]
@@ -34,7 +40,11 @@ defmodule Mix.Tasks.Transport.DownloadByFormatByMonth do
 
   @doc false
   def run(args) do
-    Mix.Task.run("app.start")
+    # TODO: adapt or make configurable - quick hack to connect to pg prod read-only
+    # Repo only and read-only session: safe to run against the production database
+    Mix.Task.run("app.config")
+    {:ok, _} = Application.ensure_all_started(:ecto_sql)
+    {:ok, _} = DB.Repo.start_link(pool_size: 1, parameters: [default_transaction_read_only: "on"])
 
     {opts, _, _} =
       OptionParser.parse(args, switches: [output: :string])
