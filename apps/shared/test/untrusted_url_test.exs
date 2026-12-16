@@ -204,7 +204,6 @@ defmodule Transport.UntrustedURLTest do
           "http://127.0.0.1:4000/",
           "http://127.1/",
           "http://2130706433/",
-          "http://0x7f000001/",
           "http://0177.0.0.1/",
           "http://0/",
           "http://0.0.0.0/",
@@ -218,6 +217,12 @@ defmodule Transport.UntrustedURLTest do
       test "refuses #{url}" do
         assert {:error, {:non_public_address, _}} = UntrustedURL.resolve(unquote(url))
       end
+    end
+
+    # Hex literals are read as 127.0.0.1 by the macOS resolver, as an unknown name on Linux: refused either way.
+    test "refuses http://0x7f000001/" do
+      assert {:error, reason} = UntrustedURL.resolve("http://0x7f000001/")
+      assert match?({:non_public_address, _}, reason) or reason == {:resolution_failed, :nxdomain}
     end
 
     test "accepts a public IP literal" do
