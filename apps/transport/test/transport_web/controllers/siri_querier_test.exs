@@ -76,11 +76,15 @@ defmodule TransportWeb.SIRIQuerierLiveTest do
     assert view |> element("#siri_query_wrapper") |> render() =~ "sw:CheckStatus"
 
     # Clicking on execute
-    Transport.HTTPoison.Mock
-    |> expect(:post, fn ^endpoint_url, _body, [{"content-type", "text/xml"}], [recv_timeout: _] ->
+    test_pid = self()
+
+    Transport.Req.Mock
+    |> expect(:request, fn options ->
+      send(test_pid, {:request_options, options})
+
       {:ok,
-       %HTTPoison.Response{
-         status_code: 200,
+       Req.Response.new(
+         status: 200,
          body: """
          <?xml version="1.0" encoding="utf-8"?>
          <S:Envelope xmlns:S="http://schemas.xmlsoap.org/soap/envelope/">
@@ -101,40 +105,68 @@ defmodule TransportWeb.SIRIQuerierLiveTest do
            </S:Body>
          </S:Envelope>
          """,
-         headers: [{"Content-Type", "text/xml"}]
-       }}
+         headers: %{"content-type" => ["text/xml"]}
+       )}
     end)
 
     view |> element(~s{button[phx-click="execute_query"]}) |> render_click()
     assert view |> has_element?("#response_code_wrapper")
     assert view |> render() =~ "HTTP status 200"
-    assert view |> render() =~ "Content-Type: text/xml"
+    assert view |> render() =~ "content-type: text/xml"
     assert view |> element("#siri_response_wrapper") |> render() =~ "CheckStatusAnswerInfo"
 
-    # With a server error
-    Transport.HTTPoison.Mock
-    |> expect(:post, fn ^endpoint_url, _body, [{"content-type", "text/xml"}], [recv_timeout: _] ->
-      {:error, %HTTPoison.Error{reason: "Got an error"}}
-    end)
+    assert_received {:request_options, options}
+    assert options[:body] =~ "<siri:RequestorRef>#{requestor_ref}</siri:RequestorRef>"
+
+    assert options |> Keyword.delete(:body) |> Enum.sort() == [
+             adapter: &Transport.UntrustedURL.ReqAdapter.run/1,
+             compressed: false,
+             headers: [{"content-type", "text/xml"}],
+             method: :post,
+             raw: true,
+             receive_timeout: 10_000,
+             redirect: false,
+             url: endpoint_url
+           ]
+
+    # With a connection error
+    Transport.Req.Mock
+    |> expect(:request, fn _options -> {:error, %Req.TransportError{reason: :econnrefused}} end)
 
     view |> element(~s{button[phx-click="execute_query"]}) |> render_click()
     refute view |> has_element?("#response_code_wrapper")
     assert view |> has_element?("#siri_response_error")
-    assert view |> element("#siri_response_error") |> render() =~ "Got an error"
+    assert view |> element("#siri_response_error") |> render() =~ "connection refused"
+
+    # Decompresses a gzipped body
+    Transport.Req.Mock
+    |> expect(:request, fn _options ->
+      {:ok,
+       Req.Response.new(
+         status: 200,
+         body: :zlib.gzip("<GzippedAnswer/>"),
+         headers: %{"content-type" => ["text/xml"], "content-encoding" => ["gzip"]}
+       )}
+    end)
+
+    view |> element(~s{button[phx-click="execute_query"]}) |> render_click()
+
+    assert view |> element("#siri_response_wrapper") |> render() =~
+             ~s(value="&lt;GzippedAnswer/&gt;")
 
     # re-encodes a latin1 body to UTF-8
     # Express `£éduff` in latin1 as bytes first
     latin1 = <<163, 233, 100, 117, 102, 102>>
     expected_utf8_conversion = "£éduff"
 
-    Transport.HTTPoison.Mock
-    |> expect(:post, fn ^endpoint_url, _body, [{"content-type", "text/xml"}], [recv_timeout: _] ->
+    Transport.Req.Mock
+    |> expect(:request, fn _options ->
       {:ok,
-       %HTTPoison.Response{
+       Req.Response.new(
+         status: 200,
          body: latin1,
-         headers: [{"Content-Type", "text/plain;charset=ISO-8859-1"}],
-         status_code: 200
-       }}
+         headers: %{"content-type" => ["text/plain;charset=ISO-8859-1"]}
+       )}
     end)
 
     view |> element(~s{button[phx-click="execute_query"]}) |> render_click()
