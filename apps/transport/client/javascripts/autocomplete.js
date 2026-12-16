@@ -3,6 +3,7 @@
 // https://github.com/babel/babel/issues/9849
 require('regenerator-runtime')
 const AutoComplete = require('@tarekraafat/autocomplete.js/dist/autoComplete')
+const { sanitizeHtml } = require('./lib/sanitize-html.js')
 
 new AutoComplete({
     data: {
@@ -50,7 +51,8 @@ new AutoComplete({
         const fullMatchPos = recordLowerCase.indexOf(query)
         if (fullMatchPos >= 0) {
             // full query match has priority
-            return `${record.slice(0, fullMatchPos)}<span class="autoComplete_highlighted">${record.slice(fullMatchPos, fullMatchPos + query.length)}</span>${record.slice(fullMatchPos + query.length)}`
+            const html = `${record.slice(0, fullMatchPos)}<span class="autoComplete_highlighted">${record.slice(fullMatchPos, fullMatchPos + query.length)}</span>${record.slice(fullMatchPos + query.length)}`
+            return sanitizeHtml(html)
         } else {
             const match = []
             let searchPosition = 0
@@ -62,7 +64,7 @@ new AutoComplete({
                 }
                 match.push(recordChar)
             }
-            return match.join('')
+            return sanitizeHtml(match.join(''))
         }
     },
     resultsList: {
@@ -74,7 +76,8 @@ new AutoComplete({
     },
     resultItem: {
         element: (source, data) => {
-            source.innerHTML = `<div><span class="autocomplete_name">${data.match}</span><span class="autocomplete_type">${labels[data.value.type] || ''}</span></div>`
+            const html = `<div><span class="autocomplete_name">${data.match}</span><span class="autocomplete_type">${labels[data.value.type] || ''}</span></div>`
+            source.innerHTML = sanitizeHtml(html)
         },
         tag: 'li',
         highlight: 'autoComplete_highlighted',
