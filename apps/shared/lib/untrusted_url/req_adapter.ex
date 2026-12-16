@@ -80,10 +80,11 @@ defmodule Transport.UntrustedURL.ReqAdapter do
     end
   end
 
-  defp receive_response(conn, ref, deadline, acc \\ %{status: nil, headers: [], body: [], done: false}) do
+  defp receive_response(conn, ref, deadline, acc \\ %{status: nil, headers: [], body: [], done: false, error: nil}) do
     case Mint.HTTP.recv(conn, 0, remaining(deadline)) do
       {:ok, conn, responses} ->
         case Enum.reduce(responses, acc, &collect(&1, ref, &2)) do
+          %{error: %_{} = error} -> {:error, conn, error}
           %{done: true} = acc -> {:ok, conn, acc}
           acc -> receive_response(conn, ref, deadline, acc)
         end
@@ -97,6 +98,7 @@ defmodule Transport.UntrustedURL.ReqAdapter do
   defp collect({:headers, ref, headers}, ref, acc), do: %{acc | headers: acc.headers ++ headers}
   defp collect({:data, ref, data}, ref, acc), do: %{acc | body: [acc.body, data]}
   defp collect({:done, ref}, ref, acc), do: %{acc | done: true}
+  defp collect({:error, ref, error}, ref, acc), do: %{acc | error: error}
 
   defp remaining(deadline), do: max(deadline - System.monotonic_time(:millisecond), 0)
 

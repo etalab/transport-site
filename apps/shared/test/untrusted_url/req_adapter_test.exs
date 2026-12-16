@@ -66,6 +66,21 @@ defmodule Transport.UntrustedURL.ReqAdapterTest do
              request(url: "http://public.test:#{port}/", receive_timeout: 50)
   end
 
+  test "returns an error when Mint reports one for the request" do
+    # Mint closes the connection after an HTTP/1.0 informational response with Transfer-Encoding
+    {:ok, socket} = :gen_tcp.listen(0, [:binary, active: false, ip: {127, 0, 0, 1}])
+    {:ok, port} = :inet.port(socket)
+
+    spawn_link(fn ->
+      {:ok, client} = :gen_tcp.accept(socket)
+      {:ok, _request} = :gen_tcp.recv(client, 0)
+      :ok = :gen_tcp.send(client, "HTTP/1.0 100 Continue\r\nTransfer-Encoding: chunked\r\n\r\n")
+      Process.sleep(:infinity)
+    end)
+
+    assert {:error, %Req.TransportError{reason: :closed}} = request(url: "http://public.test:#{port}/")
+  end
+
   test "does not support into:" do
     assert_raise ArgumentError, "into: is not supported", fn -> request(url: "http://public.test/", into: []) end
   end
