@@ -27,9 +27,9 @@
 <%= unless is_nil(@data_vis) do %>
   <div class="panel p-6 full-width">
     <div id="map" class="leaflet-map"></div>
-    <script src={~p"/js/validationmap.js"}>
+    <script nonce={@conn.assigns[:csp_nonce_value]} src={~p"/js/validationmap.js"}>
     </script>
-    <script>
+    <script nonce={@conn.assigns[:csp_nonce_value]}>
       document.addEventListener("DOMContentLoaded", function() {
       createValidationMap('map', <%= raw(@data_vis) %>)
       })

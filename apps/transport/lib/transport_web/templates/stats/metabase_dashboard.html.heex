@@ -1,12 +1,12 @@
 <div class="container">
-  <script defer src="https://metabase.transport.data.gouv.fr/app/embed.js">
+  <script nonce={@conn.assigns[:csp_nonce_value]} defer src="https://metabase.transport.data.gouv.fr/app/embed.js">
   </script>
-  <script>
+  <script nonce={@conn.assigns[:csp_nonce_value]}>
     function defineMetabaseConfig(config) {
       window.metabaseConfig = config;
     }
   </script>
-  <script>
+  <script nonce={@conn.assigns[:csp_nonce_value]}>
     defineMetabaseConfig({
       theme: { preset: "light" },
       isGuest: true,
@@ -20,6 +20,6 @@
     <metabase-dashboard class="dashboard" token={@metabase_token} with-title="true" with-downloads="true">
     </metabase-dashboard>
   </div>
-  <script src={~p"/js/fullscreen_wrapper.js"}>
+  <script nonce={@conn.assigns[:csp_nonce_value]} src={~p"/js/fullscreen_wrapper.js"}>
   </script>
 </div>

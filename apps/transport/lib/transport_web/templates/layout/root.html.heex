@@ -29,14 +29,14 @@
     <link type="text/plain" rel="author" href={url(~p"/humans.txt")} />
     <%= if assigns[:mix_env] == :prod do %>
       <!-- Polyfill for css grid-->
-      <script type="text/javascript">
+      <script nonce={@conn.assigns[:csp_nonce_value]} type="text/javascript">
         if(/MSIE \d|Trident.*rv:/.test(navigator.userAgent)) {
           document.write('<script src="https://unpkg.com/@babel/polyfill@7.0.0/dist/polyfill.js"><\/script>');
           document.write('<script src="https://unpkg.com/url-polyfill@1.0.14/url-polyfill.js"><\/script>');
         }
       </script>
       <!-- Matomo -->
-      <script type="text/javascript">
+      <script nonce={@conn.assigns[:csp_nonce_value]} type="text/javascript">
         var _paq = _paq || [];
         _paq.push(["setCookieDomain", "*.transport.data.gouv.fr"]);
         _paq.push(["setDomains", "*.transport.data.gouv.fr"]);
@@ -83,5 +83,5 @@
 
     {render(LayoutView, "_footer.html", assigns)}
   </body>
-  <script defer type="text/javascript" src={~p"/js/app.js"} />
+  <script nonce={@conn.assigns[:csp_nonce_value]} defer type="text/javascript" src={~p"/js/app.js"} />
 </html>

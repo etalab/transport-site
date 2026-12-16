@@ -2,7 +2,7 @@ defmodule TransportWeb.Live.SIRIQuerierLive do
   use TransportWeb, :live_view
   import PhoenixHTMLHelpers.Form, only: [select: 4, text_input: 3]
   import Transport.Http.Utils, only: [reencode_body_to_utf8: 2]
-  import Unlock.GunzipTools, only: [maybe_gunzip: 2, lowercase_headers: 1]
+  import Unlock.GunzipTools, only: [maybe_gunzip: 2]
 
   @request_headers [{"content-type", "text/xml"}]
   @supported_url_parameters [
@@ -73,36 +73,40 @@ defmodule TransportWeb.Live.SIRIQuerierLive do
   end
 
   def handle_event("execute_query", _params, socket) do
-    client = Transport.Shared.Wrapper.HTTPoison.impl()
     socket = socket |> assign(:siri_query, generate_query(socket))
     # Improvement opportunity: make sure to set proper limits to avoid DOS?
     socket =
-      case client.post(
-             socket.assigns[:endpoint_url],
-             socket.assigns[:siri_query],
-             @request_headers,
-             recv_timeout: 5_000
+      case Transport.UntrustedURL.request(
+             method: :post,
+             url: socket.assigns[:endpoint_url],
+             body: socket.assigns[:siri_query],
+             headers: @request_headers,
+             receive_timeout: 10_000,
+             # Show the endpoint's response as received: no redirect, decompression or decoding
+             redirect: false,
+             compressed: false,
+             raw: true
            ) do
-        {:ok, %HTTPoison.Response{} = response} ->
+        {:ok, %Req.Response{} = response} ->
           # LiveView does not allow binary payloads. We can work-around that by using Base64, or using a custom channel.
           # Unzip and reencode the response body if needed.
           # We do not make any attempt to modify the XML prolog
           # (e.g. `<?xml version="1.0" encoding="UTF-8"?>`) to match the target encoding.
           # If the prolog is sent on some payloads, we may need to "string replace"
           # that part too.
-          headers = lowercase_headers(response.headers)
+          headers = for {name, values} <- response.headers, value <- values, do: {name, value}
           response_body = response.body |> maybe_gunzip(headers) |> reencode_body_to_utf8(headers)
 
           socket
           |> assign(%{
             siri_response_error: nil,
             siri_response_body: response_body,
-            siri_response_status_code: response.status_code,
-            siri_response_headers: response.headers
+            siri_response_status_code: response.status,
+            siri_response_headers: headers
           })
 
-        {:error, %HTTPoison.Error{reason: reason}} ->
-          socket |> assign(siri_response_error: inspect(reason), siri_response_status_code: nil)
+        {:error, exception} ->
+          socket |> assign(siri_response_error: Exception.message(exception), siri_response_status_code: nil)
       end
 
     {:noreply, socket}
