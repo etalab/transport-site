@@ -81,7 +81,7 @@ defmodule TransportWeb.Live.SIRIQuerierLive do
              url: socket.assigns[:endpoint_url],
              body: socket.assigns[:siri_query],
              headers: @request_headers,
-             receive_timeout: 5_000,
+             receive_timeout: 10_000,
              # Show the endpoint's response as received: no redirect, decompression or decoding
              redirect: false,
              compressed: false,

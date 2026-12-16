@@ -124,7 +124,7 @@ defmodule TransportWeb.SIRIQuerierLiveTest do
              headers: [{"content-type", "text/xml"}],
              method: :post,
              raw: true,
-             receive_timeout: 5_000,
+             receive_timeout: 10_000,
              redirect: false,
              url: endpoint_url
            ]
