@@ -59,4 +59,6 @@ EXPOSE 8080
 # `iex --sname console --cookie $ELIXIR_NODE_SECRET_COOKIE --remsh node`
 #
 
-ENTRYPOINT ["elixir", "--sname", "node", "-S", "mix", "phx.migrate_phx.server"]
+# The default soft limit on open files is exhausted under production traffic (EMFILE). Raise it moderately so that
+# a descriptor leak still surfaces, then `exec` so that the BEAM stays PID 1.
+ENTRYPOINT ["/bin/sh", "-c", "ulimit -Sn 8192 && exec elixir --sname node -S mix phx.migrate_phx.server"]
