@@ -1160,7 +1160,12 @@ defmodule TransportWeb.EspaceProducteurControllerTest do
       Datagouvfr.Client.Resources.Mock
       |> expect(:update, fn _conn, %{"resource_file" => %{"path" => "/etc/hosts"}} -> {:error, "no file to upload"} end)
 
-      assert post_file.(%{"path" => "/etc/hosts"}) == espace_producteur_path(conn, :espace_producteur)
+      log =
+        ExUnit.CaptureLog.capture_log(fn ->
+          assert post_file.(%{"path" => "/etc/hosts"}) == espace_producteur_path(conn, :espace_producteur)
+        end)
+
+      assert log =~ "[error] Unable to update resource  of dataset"
     end
 
     test "we can show the delete confirmation page", %{conn: conn} do
