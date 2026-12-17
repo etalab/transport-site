@@ -21,6 +21,8 @@ defmodule Transport.Application do
       Logger.info("Booting in #{boot_mode_label()} mode...")
     end
 
+    warm_up_polars_lazy_engine()
+
     children =
       [
         DB.Repo,
@@ -65,6 +67,13 @@ defmodule Transport.Application do
 
     opts = [strategy: :one_for_one, name: Transport.Supervisor]
     Supervisor.start_link(children, opts)
+  end
+
+  # Polars lazily builds a global async runtime on the first lazy query; if that fails (e.g. no file descriptor
+  # left under traffic), it stays poisoned until restart. Build it before serving, and fail the boot otherwise.
+  @doc false
+  def warm_up_polars_lazy_engine do
+    Explorer.DataFrame.new([a: [1]], lazy: true) |> Explorer.DataFrame.collect()
   end
 
   defp boot_mode_label do
