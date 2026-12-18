@@ -165,6 +165,12 @@ defmodule TransportWeb.ResourceView do
 
   def geojson_with_viz?(_, _), do: false
 
+  @doc """
+  iex> service_alert_icon(%{cause: :SPECIAL_EVENT})
+  "fa fa-champagne-glasses"
+  iex> service_alert_icon(%{cause: 42})
+  "fa fa-circle-question"
+  """
   # credo:disable-for-next-line
   def service_alert_icon(%{cause: cause}) do
     case cause do
@@ -180,6 +186,9 @@ defmodule TransportWeb.ResourceView do
       :CONSTRUCTION -> "fa fa-helmet-safety"
       :POLICE_ACTIVITY -> "fa fa-user-shield"
       :MEDICAL_EMERGENCY -> "fa fa-truck-medical"
+      :SPECIAL_EVENT -> "fa fa-champagne-glasses"
+      # values added to the spec after our protobuf generation are decoded as integers
+      _ -> "fa fa-circle-question"
     end
   end
 
@@ -197,6 +206,7 @@ defmodule TransportWeb.ResourceView do
       :STOP_MOVED -> dgettext("page-dataset-details", "Stop moved")
       :NO_EFFECT -> dgettext("page-dataset-details", "No effect")
       :ACCESSIBILITY_ISSUE -> dgettext("page-dataset-details", "Accessibility issue")
+      _ -> dgettext("page-dataset-details", "Unknown effect")
     end
   end
 
