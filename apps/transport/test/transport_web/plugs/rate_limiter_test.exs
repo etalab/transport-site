@@ -131,6 +131,15 @@ defmodule TransportWeb.Plugs.RateLimiterTest do
                |> get(~p"/")
     end
 
+    test "blocks an API request if IP is blocked", %{conn: conn} do
+      [blocked_ip] = Application.fetch_env!(:phoenix_ddos, :blocklist_ips)
+
+      assert %Plug.Conn{status: 429} =
+               conn
+               |> Plug.Conn.put_req_header("x-forwarded-for", to_string(blocked_ip))
+               |> get("/api/gtfs-stops")
+    end
+
     test "does not block a request if user agent is allowed, even if IP is blocked", %{conn: conn} do
       [blocked_ip] = Application.fetch_env!(:phoenix_ddos, :blocklist_ips)
       assert "SpecialUserAgent" == System.get_env("ALLOW_USER_AGENTS")
