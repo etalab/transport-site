@@ -13,6 +13,10 @@ defmodule TransportWeb.API.Router do
     plug(ETag.Plug)
   end
 
+  pipeline :rate_limit do
+    plug(TransportWeb.Plugs.RateLimiter, :use_env_variables)
+  end
+
   pipeline :public_cache do
     plug(TransportWeb.API.Plugs.PublicCache, max_age: 60)
   end
@@ -29,7 +33,7 @@ defmodule TransportWeb.API.Router do
   end
 
   scope "/api/" do
-    pipe_through([:accept_json, :api, :token_auth])
+    pipe_through([:rate_limit, :accept_json, :api, :token_auth])
     get("/", TransportWeb.Redirect, to: "/swaggerui")
 
     scope "/aoms" do
