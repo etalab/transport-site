@@ -709,7 +709,8 @@ defmodule TransportWeb.ValidationControllerTest do
             "total_row_count" => 1,
             "file_level_errors" => [],
             "column_errors" => %{},
-            "error_samples" => []
+            "error_samples" => [],
+            "encodings" => %{"UTF-8" => 1}
           },
           validated_data_name: "irve.csv"
         )
@@ -718,6 +719,7 @@ defmodule TransportWeb.ValidationControllerTest do
       assert response =~ "icon--validation\">✅</span>"
       assert response =~ "validata.fr/table-schema"
       assert response =~ "irve.csv"
+      refute response =~ "Encodages détectés"
     end
 
     test "with a completed IRVE Statique validation reporting a warning", %{conn: conn} do
@@ -738,14 +740,20 @@ defmodule TransportWeb.ValidationControllerTest do
             "file_level_errors" => [],
             "column_errors" => %{},
             "error_samples" => [],
-            "warnings" => %{"lon_lat_inverted" => 1},
+            "warnings" => %{"lon_lat_inverted" => 1, "has_non_utf8_characters" => 1},
             "warning_samples" => [
               %{
                 "id_pdc_itinerance" => "FRPAN99E00000001",
                 "warning" => "lon_lat_inverted",
                 "value" => "[45.91914, -0.799141]"
+              },
+              %{
+                "id_pdc_itinerance" => "FRPAN99E00000002",
+                "warning" => "has_non_utf8_characters",
+                "value" => "Acc�s libre"
               }
-            ]
+            ],
+            "encodings" => %{"UTF-8" => 2, "windows-1252" => 1}
           },
           validated_data_name: "irve.csv"
         )
@@ -754,6 +762,10 @@ defmodule TransportWeb.ValidationControllerTest do
       assert response =~ "Coordonnées de longitude et latitude inversées"
       assert response =~ "FRPAN99E00000001"
       assert response =~ "[45.91914, -0.799141]"
+      assert response =~ "Caractères non encodés en UTF-8"
+      assert response =~ "Acc�s libre"
+      assert response =~ "Encodages détectés"
+      assert response =~ "Windows-1252"
     end
 
     test "with a GTFS-RT validation", %{conn: conn} do

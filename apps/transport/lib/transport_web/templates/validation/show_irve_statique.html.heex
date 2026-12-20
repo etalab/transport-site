@@ -130,6 +130,28 @@
           </table>
         <% end %>
 
+        <%= unless Map.keys(@summary.encodings) in [[], ["UTF-8"]] do %>
+          <h4>{dgettext("validations", "Detected encodings")}</h4>
+          <p>
+            {dgettext("validations", "The schema requires UTF-8: the file should be saved again in UTF-8.")}
+            {dgettext("validations", "A row without accents or special characters counts as UTF-8.")}
+          </p>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>{dgettext("validations", "Encoding")}</th>
+                <th>{dgettext("validations", "Rows")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr :for={{encoding, count} <- Enum.sort_by(@summary.encodings, &elem(&1, 0))}>
+                <td>{encoding_label(encoding)}</td>
+                <td>{count}</td>
+              </tr>
+            </tbody>
+          </table>
+        <% end %>
+
         <%= unless Enum.empty?(@summary.warning_samples) do %>
           <h4>{dgettext("validations", "Warning samples")}</h4>
           <table class="table">

@@ -41,6 +41,7 @@ defmodule Transport.IRVE.Validator do
   - `invalid_row_count` - number of invalid rows
   - `column_errors` - map of field name => number of invalid rows for that column (only columns with at least one error)
   - `error_samples` - up to 5 sample errors per errored column, each with `id_pdc_itinerance`, `column`, and `value`
+  - `encodings` - map of encoding => number of rows using it (a mixed row counts for each), when known
   """
   def summarize(%Explorer.DataFrame{} = df) do
     {valid_count, invalid_count} = summarize_total_counts(df)
@@ -57,8 +58,16 @@ defmodule Transport.IRVE.Validator do
       column_errors: column_errors,
       error_samples: error_samples,
       warnings: warnings,
-      warning_samples: warning_samples(df, warnings)
+      warning_samples: warning_samples(df, warnings),
+      encodings: summarize_encodings(df)
     }
+  end
+
+  # only set by `validate_and_summarize/2`, which has the raw body
+  defp summarize_encodings(df) do
+    if "encodings" in Explorer.DataFrame.names(df),
+      do: df["encodings"] |> Explorer.Series.to_list() |> List.flatten() |> Enum.frequencies(),
+      else: %{}
   end
 
   @doc """
@@ -103,12 +112,17 @@ defmodule Transport.IRVE.Validator do
     # TODO: wrong delimiter is silently fixed, should send a file-level warning instead
     case Transport.IRVE.Static.Probes.file_level_errors(body, extension) do
       [] ->
+        utf8_body = Transport.IRVE.Transcoder.ensure_utf8(body)
+        df = utf8_body |> Transport.IRVE.Processing.read_as_uncasted_data_frame() |> compute_validation()
+
+        # encoding problems are hidden once transcoded: detected on the raw body
         validated_df =
           body
-          # TODO: send a file level warning instead of silently fixing encoding issues
-          |> Transport.IRVE.Transcoder.ensure_utf8()
-          |> Transport.IRVE.Processing.read_as_uncasted_data_frame()
-          |> compute_validation()
+          |> Transport.IRVE.Validator.EncodingProbe.row_warnings(
+            Transport.IRVE.DataFrame.guess_delimiter!(utf8_body),
+            Explorer.DataFrame.n_rows(df)
+          )
+          |> then(&Explorer.DataFrame.concat_columns(df, &1))
 
         {summarize(validated_df), validated_df}
 
@@ -127,14 +141,19 @@ defmodule Transport.IRVE.Validator do
       column_errors: %{},
       error_samples: [],
       warnings: %{},
-      warning_samples: []
+      warning_samples: [],
+      encodings: %{}
     }
   end
 
   @max_samples_per_group 5
 
   # Maps each warning to the raw input column (not immediately constructed from the warning name)
-  @warning_value_columns %{"lon_lat_inverted" => "coordonneesXY"}
+  @warning_value_columns %{
+    "lon_lat_inverted" => "coordonneesXY",
+    "has_non_utf8_characters" => "non_utf8_characters_value",
+    "has_mojibake" => "mojibake_value"
+  }
 
   defp summarize_warnings(df) do
     warnings = Explorer.DataFrame.select(df, &String.starts_with?(&1, "warning_"))

@@ -535,3 +535,31 @@ msgstr "Exemples d'avertissements"
 #, elixir-autogen, elixir-format
 msgid "xsd-schema-version"
 msgstr "Validé selon la XSD NeTEx %{version}."
+
+#, elixir-autogen, elixir-format
+msgid "Badly encoded characters (e.g. “Ã©” instead of “é”)"
+msgstr "Caractères mal encodés (ex. « Ã© » au lieu de « é »)"
+
+#, elixir-autogen, elixir-format
+msgid "Characters not encoded in UTF-8 (shown as �)"
+msgstr "Caractères non encodés en UTF-8 (affichés �)"
+
+#, elixir-autogen, elixir-format
+msgid "Detected encodings"
+msgstr "Encodages détectés"
+
+#, elixir-autogen, elixir-format
+msgid "Encoding"
+msgstr "Encodage"
+
+#, elixir-autogen, elixir-format
+msgid "The schema requires UTF-8: the file should be saved again in UTF-8."
+msgstr "Le schéma impose l'UTF-8 : le fichier doit être réenregistré en UTF-8."
+
+#, elixir-autogen, elixir-format
+msgid "Unknown"
+msgstr "Inconnu"
+
+#, elixir-autogen, elixir-format
+msgid "A row without accents or special characters counts as UTF-8."
+msgstr "Une ligne sans accent ni caractère spécial compte comme de l'UTF-8."
