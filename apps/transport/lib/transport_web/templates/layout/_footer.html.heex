@@ -13,8 +13,9 @@
         <p>
           {raw(
             gettext(
-              ~s|Did you read our <a href="%{url}" target="_blank">online documentation</a>? Your answer is likely there.|,
-              url: "https://doc.transport.data.gouv.fr"
+              ~s|Did you read our <a href="%{url_1}" target="_blank">online documentation</a>? Your answer is likely there. For any information on raod data, please contact <a href="%{url_2}" target="_blank">Bison Futé</a>|,
+              url_1: "https://doc.transport.data.gouv.fr",
+              url_2: "https://www.bison-fute.gouv.fr/contact.html"
             )
           )}
         </p>
