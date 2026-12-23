@@ -5,7 +5,8 @@ defmodule Transport.Jobs.IRVEConsolidationJob do
   The optional `"unlisted_grace_period_days"` arg overrides the grace period before the PDCs of resources
   no longer on data.gouv.fr leave the deduplicated file (0 soft-deletes them right away).
   """
-  use Oban.Worker, unique: [period: {1, :days}], tags: ["irve"], max_attempts: 3
+  # Only unfinished jobs count: with completed ones in a 1-day window, the daily cron insert skipped runs.
+  use Oban.Worker, unique: [period: :infinity, states: :incomplete], tags: ["irve"], max_attempts: 3
 
   require Logger
 

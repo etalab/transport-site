@@ -5,7 +5,8 @@ defmodule Transport.Jobs.CleanOnDemandValidationJob do
   For on-demand rows older than `@days_before_archiving` days, we remove the validation
   result and its visualization.
   """
-  use Oban.Worker, unique: [period: :infinity], max_attempts: 3
+  # Only unfinished jobs count: with completed ones (pruned after 24 h), the daily cron insert skipped every other run.
+  use Oban.Worker, unique: [period: :infinity, states: :incomplete], max_attempts: 3
   import Ecto.Query
 
   @days_before_archiving 30
