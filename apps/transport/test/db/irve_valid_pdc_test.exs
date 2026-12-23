@@ -22,4 +22,11 @@ defmodule DB.IRVEValidPDCTest do
                  "consolidated_is_lon_lat_correct"
                ]
   end
+
+  test "raw_data_to_schema/2 keeps the valid fields, as atom keys" do
+    raw_data = %{"nom_amenageur" => "Aménageur", "longitude" => Decimal.new("2.35"), "unknown_column" => "x"}
+
+    assert DB.IRVEValidPDC.raw_data_to_schema(raw_data, DB.IRVEValidPDC.valid_fields()) ==
+             %{nom_amenageur: "Aménageur", longitude: Decimal.new("2.35")}
+  end
 end

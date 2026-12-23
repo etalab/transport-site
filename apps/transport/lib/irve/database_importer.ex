@@ -129,8 +129,12 @@ defmodule Transport.IRVE.DatabaseImporter do
   end
 
   defp write_pdcs(rows_stream, file_id) do
+    # This is called once to avoid recalculating it for each row or, worse, each cell
+    # (it was a performance bottleneck when importing large files).
+    valid_fields = DB.IRVEValidPDC.valid_fields()
+
     rows_stream
-    |> Stream.map(&DB.IRVEValidPDC.raw_data_to_schema/1)
+    |> Stream.map(&DB.IRVEValidPDC.raw_data_to_schema(&1, valid_fields))
     |> Stream.map(&Map.put(&1, :irve_valid_file_id, file_id))
     |> Stream.map(&DB.IRVEValidPDC.insert_timestamps/1)
     |> Stream.chunk_every(1000)
