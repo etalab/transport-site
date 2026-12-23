@@ -2,7 +2,8 @@ defmodule Transport.Jobs.StopsRegistrySnapshotJob do
   @moduledoc """
   Job in charge of building a snapshot of the stops registry.
   """
-  use Oban.Worker, unique: [period: {1, :days}], tags: ["registry"], max_attempts: 3
+  # Only unfinished jobs count: with completed ones in a 1-day window, the daily cron insert skipped runs.
+  use Oban.Worker, unique: [period: :infinity, states: :incomplete], tags: ["registry"], max_attempts: 3
   import Transport.S3.AggregatesUploader
 
   @impl Oban.Worker

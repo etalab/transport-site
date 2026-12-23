@@ -4,7 +4,7 @@ defmodule DB.IRVEValidPDC do
   This schema reflects the IRVE static schema, plus a reference to the IRVE valid file it belongs to.
   Generating data from raw CSV rows ready to be inserted in the database needs some preprocessing.
   Use first Transport.IRVE.Processing for work on coordinates.
-  Then use `raw_data_to_schema/1` to filter out only valid fields and convert keys to atoms.
+  Then use `raw_data_to_schema/2` with `valid_fields/0` to filter out only valid fields and convert keys to atoms.
   Finally use `insert_timestamps/1` to add inserted_at and updated_at timestamps before inserting in the database.
   See Transport.IRVE.DatabaseImporter for a module that orchestrates the whole import process.
   """
@@ -61,9 +61,9 @@ defmodule DB.IRVEValidPDC do
     timestamps(type: :utc_datetime_usec)
   end
 
-  def raw_data_to_schema(raw_data) do
+  def raw_data_to_schema(raw_data, valid_fields) do
     raw_data
-    |> Enum.filter(fn {k, _v} -> k in valid_fields() end)
+    |> Map.take(valid_fields)
     |> Enum.into(%{}, fn {k, v} -> {String.to_existing_atom(k), v} end)
   end
 
@@ -75,7 +75,7 @@ defmodule DB.IRVEValidPDC do
     |> Map.put(:updated_at, now)
   end
 
-  defp valid_fields,
+  def valid_fields,
     do:
       Transport.IRVE.StaticIRVESchema.field_names_list() ++
         ["id", "irve_valid_file_id", "longitude", "latitude", "consolidated_is_lon_lat_correct"]
