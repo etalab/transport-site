@@ -47,6 +47,27 @@ defmodule TransportWeb.DatasetControllerTest do
     end
   end
 
+  test "the dataset map waits for a click above 2 MB", %{conn: conn} do
+    render_details = fn filesize ->
+      dataset = insert(:dataset, type: "charging-stations")
+      resource = insert(:resource, format: "csv", url: "https://example.com/irve.csv", dataset: dataset)
+      insert(:resource_history, resource_id: resource.id, payload: %{"filesize" => filesize})
+      mock_empty_history_resources()
+
+      with_mocks [{Datagouvfr.Client.Discussions, [], [get: fn _id -> nil end]}] do
+        conn |> get(~p"/datasets/#{dataset.slug}") |> html_response(200) |> Floki.parse_document!()
+      end
+    end
+
+    big = render_details.(3_000_000)
+    assert [_] = Floki.find(big, "#map-show-anyway")
+    assert [_] = Floki.attribute(big, "#map", "hidden")
+
+    small = render_details.(1_000_000)
+    assert [] = Floki.find(small, "#map-show-anyway")
+    assert [] = Floki.attribute(small, "#map", "hidden")
+  end
+
   test "listing pages past the last one are a 404", %{conn: conn} do
     insert(:dataset)
     Transport.DatasetIndex.refresh()

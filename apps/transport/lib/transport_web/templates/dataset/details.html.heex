@@ -78,7 +78,20 @@
     <section :if={not is_nil(displayResource)} class="pt-48" id="dataset-visualisation">
       <h2>{dgettext("page-dataset-details", "Visualization")}</h2>
       <div class="panel">
-        <div id="map" class="leaflet-map"></div>
+        <div
+          :if={map_needs_click?(displayResource, @latest_resources_history_infos)}
+          id="map-size-warning"
+          class="is-centered"
+        >
+          <p>{dgettext("validations", "Visualization is quite big")}.</p>
+          <.button type="button" id="map-show-anyway">{dgettext("validations", "Show anyway")}</.button>
+        </div>
+        <div
+          id="map"
+          class="leaflet-map"
+          hidden={map_needs_click?(displayResource, @latest_resources_history_infos)}
+        >
+        </div>
         <%= if displayResource.format == "gbfs" do %>
           <div class="is-centered">
             {dgettext("page-dataset-details", "Real-time visualization of ")} "{displayResource.title}".
@@ -93,7 +106,17 @@
       </script>
       <script nonce={@conn.assigns[:csp_nonce_value]}>
         document.addEventListener("DOMContentLoaded", function() {
-          createMap('map', "<%= displayResource.url %>", "<%= displayResource.format %>", "<%= get_session(@conn, :locale) %>")
+          const showMap = () => createMap('map', "<%= displayResource.url %>", "<%= displayResource.format %>", "<%= get_session(@conn, :locale) %>")
+          const showAnyway = document.getElementById('map-show-anyway')
+          if (showAnyway) {
+            showAnyway.addEventListener('click', function() {
+              document.getElementById('map-size-warning').remove()
+              document.getElementById('map').hidden = false
+              showMap()
+            })
+          } else {
+            showMap()
+          }
         })
       </script>
     </section>

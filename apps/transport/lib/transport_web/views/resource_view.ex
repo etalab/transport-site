@@ -6,7 +6,14 @@ defmodule TransportWeb.ResourceView do
   import TransportWeb.NeTExValidationReportComponent, only: [netex_validation_report: 1]
 
   import TransportWeb.DatasetView,
-    only: [documentation_url: 1, errors_count: 1, warnings_count: 1, multi_validation_performed?: 1, description: 1]
+    only: [
+      documentation_url: 1,
+      errors_count: 1,
+      warnings_count: 1,
+      multi_validation_performed?: 1,
+      description: 1,
+      map_autoload_max_size: 0
+    ]
 
   import DB.ResourceUnavailability, only: [floor_float: 2]
   import Shared.DateTimeDisplay, only: [format_datetime_to_paris: 2, format_duration: 2]
