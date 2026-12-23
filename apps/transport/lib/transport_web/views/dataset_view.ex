@@ -518,6 +518,18 @@ defmodule TransportWeb.DatasetView do
     end
   end
 
+  @doc """
+  Warning of maps that wait for a click (`map_needs_click?/2`), with the size in MB rounded as on resource pages.
+
+  iex> map_size_warning(%DB.Resource{id: 1}, %{1 => %DB.ResourceHistory{payload: %{"filesize" => 3_000_000}}})
+  "La visualisation est volumineuse (3 Mo)."
+  """
+  @spec map_size_warning(Resource.t(), %{integer() => DB.ResourceHistory.t()}) :: binary()
+  def map_size_warning(%Resource{id: id}, latest_resources_history_infos) do
+    filesize_mb = round(latest_resources_history_infos[id].payload["filesize"] / 1024 / 1024)
+    "#{dgettext("validations", "Visualization is quite big")} (#{filesize_mb} Mo)."
+  end
+
   def resource_tooltip_content(%DB.Resource{is_available: false}),
     do: dgettext("dataset", "The resource is not available (maybe temporarily)")
 

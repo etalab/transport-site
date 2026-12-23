@@ -61,6 +61,7 @@ defmodule TransportWeb.DatasetControllerTest do
 
     big = render_details.(3_000_000)
     assert [_] = Floki.find(big, "#map-show-anyway")
+    assert big |> Floki.find("#map-size-warning") |> Floki.text() =~ "(3 Mo)"
     assert [_] = Floki.attribute(big, "#map", "hidden")
 
     small = render_details.(1_000_000)

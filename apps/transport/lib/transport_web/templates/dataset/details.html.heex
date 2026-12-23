@@ -81,10 +81,12 @@
         <div
           :if={map_needs_click?(displayResource, @latest_resources_history_infos)}
           id="map-size-warning"
-          class="is-centered"
+          class="is-centered mb-24"
         >
-          <p>{dgettext("validations", "Visualization is quite big")}.</p>
-          <.button type="button" id="map-show-anyway">{dgettext("validations", "Show anyway")}</.button>
+          <div>{map_size_warning(displayResource, @latest_resources_history_infos)}</div>
+          <.button type="button" id="map-show-anyway" class="button mt-12">
+            {dgettext("validations", "Show anyway")}
+          </.button>
         </div>
         <div
           id="map"
