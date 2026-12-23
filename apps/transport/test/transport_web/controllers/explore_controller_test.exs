@@ -13,12 +13,9 @@ defmodule TransportWeb.ExploreControllerTest do
   end
 
   test "GET /explore", %{conn: conn} do
-    conn = conn |> get(~p"/explore")
-    redirect_path = conn |> redirected_to(302)
-    assert redirect_path =~ ~r"^/explore\?"
-    html = conn |> get(redirect_path) |> html_response(200)
+    html = conn |> get(~p"/explore") |> html_response(200)
     assert html =~ "Carte d&#39;exploration des données"
-    assert 5 == (html |> String.split("checked") |> Enum.count()) - 1
+    assert ["gtfs-rt-check"] == html |> Floki.parse_document!() |> Floki.find("input[checked]") |> Floki.attribute("id")
 
     conn = conn |> get(~p"/explore?zfe=yes")
     html = html_response(conn, 200)
