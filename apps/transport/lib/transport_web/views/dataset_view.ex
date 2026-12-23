@@ -459,6 +459,8 @@ defmodule TransportWeb.DatasetView do
     resources
     |> Enum.filter(fn r -> r.format == "csv" end)
     |> Enum.reject(fn r -> Resource.community_resource?(r) or Resource.documentation?(r) end)
+    # Dynamic IRVE files have no coordinates to draw
+    |> Enum.reject(&(&1.schema_name == "etalab/schema-irve-dynamique"))
     |> Enum.max_by(&{&1.type, &1.last_update}, TransportWeb.DatasetView.ResourceTypeSortKey, fn -> nil end)
   end
 
@@ -486,6 +488,47 @@ defmodule TransportWeb.DatasetView do
   end
 
   def get_resource_to_display(%Dataset{}), do: nil
+
+  @map_autoload_max_size 2 * 1024 * 1024
+
+  @doc """
+  Above this size in bytes, maps of dataset and resource pages wait for a click before downloading their file.
+  """
+  def map_autoload_max_size, do: @map_autoload_max_size
+
+  @doc """
+  The dataset page map downloads the whole file in the browser: above `map_autoload_max_size/0`, it waits for a click.
+  An unknown size loads right away, as on resource pages.
+
+  iex> map_needs_click?(%DB.Resource{id: 1}, %{1 => %DB.ResourceHistory{payload: %{"filesize" => 3_000_000}}})
+  true
+  iex> map_needs_click?(%DB.Resource{id: 1}, %{1 => %DB.ResourceHistory{payload: %{"filesize" => 1_000}}})
+  false
+  iex> map_needs_click?(%DB.Resource{id: 1}, %{})
+  false
+  """
+  @spec map_needs_click?(Resource.t(), %{integer() => DB.ResourceHistory.t()}) :: boolean()
+  def map_needs_click?(%Resource{id: id}, latest_resources_history_infos) do
+    case latest_resources_history_infos do
+      %{^id => %DB.ResourceHistory{payload: %{"filesize" => filesize}}} when is_integer(filesize) ->
+        filesize > @map_autoload_max_size
+
+      _ ->
+        false
+    end
+  end
+
+  @doc """
+  Warning of maps that wait for a click (`map_needs_click?/2`), with the size in MB rounded as on resource pages.
+
+  iex> map_size_warning(%DB.Resource{id: 1}, %{1 => %DB.ResourceHistory{payload: %{"filesize" => 3_000_000}}})
+  "La visualisation est volumineuse (3 Mo)."
+  """
+  @spec map_size_warning(Resource.t(), %{integer() => DB.ResourceHistory.t()}) :: binary()
+  def map_size_warning(%Resource{id: id}, latest_resources_history_infos) do
+    filesize_mb = round(latest_resources_history_infos[id].payload["filesize"] / 1024 / 1024)
+    "#{dgettext("validations", "Visualization is quite big")} (#{filesize_mb} Mo)."
+  end
 
   def resource_tooltip_content(%DB.Resource{is_available: false}),
     do: dgettext("dataset", "The resource is not available (maybe temporarily)")

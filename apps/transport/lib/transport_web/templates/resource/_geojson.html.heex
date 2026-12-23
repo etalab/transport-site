@@ -11,6 +11,7 @@
         'resource-geojson-info',
         "<%= @associated_geojson.url %>",
         "<%= @associated_geojson.filesize || 0 %>",
+        "<%= map_autoload_max_size() %>",
         "<%= dgettext("validations", "Stops visualization is quite big") %>",
         "<%= dgettext("validations", "Show anyway") %>"
         )

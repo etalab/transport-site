@@ -32,12 +32,12 @@ function setZoomEvents(map, fg) {
     })
 }
 
-function GeojsonMap(fillMapFunction, mapDivId, infoDivId, geojsonUrl, filesize, msg1, msg2) {
+function GeojsonMap(fillMapFunction, mapDivId, infoDivId, geojsonUrl, filesize, maxSize, msg1, msg2) {
     const sizeMB = filesize / 1024 / 1024
     const infoDiv = document.getElementById(infoDivId)
     const mapDiv = document.getElementById(mapDivId)
 
-    if (sizeMB > 2) {
+    if (sizeMB > maxSize / 1024 / 1024) {
         // for large files, user has to click to download and see the file
         infoDiv.innerHTML = `<div>${msg1} (${Math.round(sizeMB)} Mo).</div>
             <button class="button">
@@ -45,7 +45,7 @@ function GeojsonMap(fillMapFunction, mapDivId, infoDivId, geojsonUrl, filesize, 
             </button>`
         infoDiv.addEventListener('click', function () {
             // show anyway
-            GeojsonMap(fillMapFunction, mapDivId, infoDivId, geojsonUrl, 0, msg1, msg2)
+            GeojsonMap(fillMapFunction, mapDivId, infoDivId, geojsonUrl, 0, maxSize, msg1, msg2)
         })
         mapDiv.outerHTML = `<div id="${mapDivId}"></div>`
     } else {
@@ -148,12 +148,12 @@ function GenericMap(mapDivId, geojsonUrl) {
         .catch(_ => console.log('invalid geojson'))
 }
 
-function TransitGeojsonMap(mapDivId, infoDivId, geojsonUrl, filesize = 0, msg1 = '', msg2 = '') {
-    GeojsonMap(TransitMap, mapDivId, infoDivId, geojsonUrl, filesize, msg1, msg2)
+function TransitGeojsonMap(mapDivId, infoDivId, geojsonUrl, filesize = 0, maxSize = 0, msg1 = '', msg2 = '') {
+    GeojsonMap(TransitMap, mapDivId, infoDivId, geojsonUrl, filesize, maxSize, msg1, msg2)
 }
 
-function GenericGeojsonMap(mapDivId, infoDivId, geojsonUrl, filesize = 0, msg1 = '', msg2 = '') {
-    GeojsonMap(GenericMap, mapDivId, infoDivId, geojsonUrl, filesize, msg1, msg2)
+function GenericGeojsonMap(mapDivId, infoDivId, geojsonUrl, filesize = 0, maxSize = 0, msg1 = '', msg2 = '') {
+    GeojsonMap(GenericMap, mapDivId, infoDivId, geojsonUrl, filesize, maxSize, msg1, msg2)
 }
 
 window.TransitGeojsonMap = TransitGeojsonMap

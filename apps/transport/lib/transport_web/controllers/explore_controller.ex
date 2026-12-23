@@ -2,14 +2,7 @@ defmodule TransportWeb.ExploreController do
   use TransportWeb, :controller
 
   def index(%Plug.Conn{} = conn, params) when params == %{} do
-    query_params =
-      query_params(%{})
-      |> Map.new(fn {k, _} ->
-        new_key = String.replace(to_string(k), "_", "-")
-        {new_key, "yes"}
-      end)
-
-    conn |> redirect(to: ~p"/explore?#{query_params}")
+    index(conn, %{"gtfs-rt" => "yes"})
   end
 
   def index(%Plug.Conn{} = conn, params) do
