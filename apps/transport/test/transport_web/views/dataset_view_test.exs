@@ -129,6 +129,32 @@ defmodule TransportWeb.DatasetViewTest do
     assert get_resource_to_display(dataset_two_bnlcs_with_the_main).id == 3
   end
 
+  test "resource to display for IRVE skips the dynamic file" do
+    dataset = %DB.Dataset{
+      type: "charging-stations",
+      resources: [
+        %DB.Resource{
+          id: 1,
+          url: "https://example.com/irve-statique.csv",
+          format: "csv",
+          schema_name: "etalab/schema-irve-statique",
+          last_update: ~U[2026-12-22 12:31:00Z],
+          type: "main"
+        },
+        %DB.Resource{
+          id: 2,
+          url: "https://example.com/irve-dynamique.csv",
+          format: "csv",
+          schema_name: "etalab/schema-irve-dynamique",
+          last_update: ~U[2026-12-22 18:27:00Z],
+          type: "main"
+        }
+      ]
+    }
+
+    assert get_resource_to_display(dataset).id == 1
+  end
+
   test "test data is up to date" do
     assert "tipi.bison-fute.gouv.fr" == Application.fetch_env!(:transport, :bison_fute_host)
   end

@@ -459,6 +459,8 @@ defmodule TransportWeb.DatasetView do
     resources
     |> Enum.filter(fn r -> r.format == "csv" end)
     |> Enum.reject(fn r -> Resource.community_resource?(r) or Resource.documentation?(r) end)
+    # Dynamic IRVE files have no coordinates to draw
+    |> Enum.reject(&(&1.schema_name == "etalab/schema-irve-dynamique"))
     |> Enum.max_by(&{&1.type, &1.last_update}, TransportWeb.DatasetView.ResourceTypeSortKey, fn -> nil end)
   end
 
